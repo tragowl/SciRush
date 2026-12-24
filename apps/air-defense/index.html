@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+  방공망 요격 분석 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>방공망 요격 분석 | 과학뽕 LAB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap');
+        body { background-color: #f1f5f9; font-family: 'Pretendard', sans-serif; color: #1e293b; }
+        .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); border: 1px solid #e2e8f0; }
+        canvas { 
+            background: linear-gradient(to bottom, #f0f9ff 0%, #e0f2fe 100%); 
+            border-radius: 0.75rem;
+            width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+        .label-red { color: #ef4444; font-weight: 700; font-size: 0.875rem; }
+        .label-blue { color: #3b82f6; font-weight: 700; font-size: 0.875rem; }
+        .input-field { 
+            width: 100%; 
+            background: #f8fafc; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 0.5rem; 
+            padding: 0.4rem 0.6rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus { border-color: #3b82f6; }
+    </style>
+
+    
+    <meta name="gp-app" content="air-defense">
+    <meta name="description" content="탄도 미사일의 궤적을 예측하고 요격 미사일의 발사 시점과 각도를 정밀하게 계산하여 방어하는 시뮬레이션입니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="방공망 요격 분석 | 과학뽕 LAB">
+    <meta property="og:description" content="탄도 미사일의 궤적을 예측하고 요격 미사일의 발사 시점과 각도를 정밀하게 계산하여 방어하는 시뮬레이션입니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/air-defense/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body class="px-4 pb-4 md:px-6 md:pb-6">
+    <div class="max-w-[1400px] mx-auto pt-4 md:pt-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <div class="lg:col-span-3 space-y-4">
+                <div class="card p-5 space-y-6">
+                    
+                    <div>
+                        <h3 class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-5 bg-red-500 rounded-full"></span>
+                            <span class="font-bold text-slate-700">적 미사일 (Target)</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="label-red uppercase block mb-1">초기 속력 (m/s)</label>
+                                <input type="number" id="v1" value="120" class="input-field">
+                            </div>
+                            <div>
+                                <label class="label-red uppercase block mb-1">발사 각도 (deg)</label>
+                                <input type="number" id="theta1" value="45" class="input-field">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    
+                    <div>
+                        <h3 class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-5 bg-blue-500 rounded-full"></span>
+                            <span class="font-bold text-slate-700">요격 시스템 (Battery)</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="label-blue uppercase block mb-1">설치 위치 (X좌표, m)</label>
+                                <input type="number" id="startX2" value="1000" class="input-field">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="label-blue uppercase block mb-1">속력 (m/s)</label>
+                                    <input type="number" id="v2" value="150" class="input-field">
+                                </div>
+                                <div>
+                                    <label class="label-blue uppercase block mb-1">각도 (deg)</label>
+                                    <input type="number" id="theta2" value="135" class="input-field">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="label-blue uppercase block mb-1">발사 지연 (초)</label>
+                                <input type="number" id="delay" value="2.0" step="0.1" class="input-field">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase block mb-1">중력 가속도 (m/s²)</label>
+                            <input type="number" id="gravity" value="9.8" step="0.1" class="input-field">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase flex justify-between mb-1">
+                                <span>요격 유효 반경</span>
+                                <span id="radiusVal" class="text-blue-600">5.0m</span>
+                            </label>
+                            <input type="range" id="threshold" min="0.5" max="20" step="0.5" value="5.0" class="w-full accent-blue-600">
+                        </div>
+                    </div>
+
+                    <button id="runBtn" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95">
+                        시뮬레이션 가동
+                    </button>
+                </div>
+            </div>
+
+            
+            <div class="lg:col-span-9 space-y-4">
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="card p-4">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">상대 거리</p>
+                        <p class="text-2xl font-800 text-slate-700"><span id="curDist">---</span><span class="text-sm ml-1 font-normal">m</span></p>
+                    </div>
+                    <div class="card p-4">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">최근접 거리</p>
+                        <p class="text-2xl font-800 text-red-500"><span id="minDist">---</span><span class="text-sm ml-1 font-normal">m</span></p>
+                    </div>
+                    <div class="card p-4">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">경과 시간</p>
+                        <p class="text-2xl font-800 text-blue-600"><span id="timer">0.00</span><span class="text-sm ml-1 font-normal">s</span></p>
+                    </div>
+                    <div id="statusCard" class="card p-4 flex items-center justify-center">
+                        <span id="statusText" class="font-800 text-slate-400 uppercase">Standby</span>
+                    </div>
+                </div>
+
+                
+                <div class="card p-2 bg-white relative">
+                    <canvas id="mainCanvas"></canvas>
+                    <div class="absolute bottom-6 right-6 bg-white/80 backdrop-blur p-2 rounded text-[10px] border border-slate-200" id="scaleInfo">
+                        GRID: 100m Interval | SCALE: Auto
+                    </div>
+                </div>
+
+                
+                <div class="card p-4 bg-slate-50 border-dashed border-2">
+                    <h4 class="text-xs font-bold text-slate-500 mb-2 uppercase">System Log</h4>
+                    <div id="logContent" class="text-xs font-mono text-slate-600 space-y-1 h-24 overflow-y-auto">
+                        > 시스템 준비 완료. 파라미터를 입력하고 발사 버튼을 누르십시오.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>const canvas=document['getElementById']('mainCanvas'),ctx=canvas['getContext']('2d'),runBtn=document['getElementById']('runBtn'),logContent=document['getElementById']('logContent'),thresholdInput=document['getElementById']('threshold'),radiusVal=document['getElementById']('radiusVal');let animationId=null,t=0x0,minD=Infinity,hasHit=![];const margin=0x3c;let scale=0.5;function addLog(a,b='text-slate-600'){const c=document['createElement']('div');c['className']=b,c['innerHTML']='>\x20'['concat'](a),logContent['appendChild'](c),logContent['scrollTop']=logContent['scrollHeight'];}function initCanvas(){const a=canvas['parentElement'];canvas['width']=a['clientWidth']-0x10,canvas['height']=0x226,drawBase();}function drawFacility(a){const b=margin+a*scale,c=canvas['height']-margin;ctx['save'](),ctx['translate'](b,c),ctx['fillStyle']='#475569',ctx['beginPath'](),ctx['moveTo'](-0x19,0x0),ctx['lineTo'](-0x14,-0xf),ctx['lineTo'](0x14,-0xf),ctx['lineTo'](0x19,0x0),ctx['fill'](),ctx['fillStyle']='#64748b',ctx['fillRect'](-0xc,-0x16,0x18,0x7),ctx['strokeStyle']='#334155',ctx['lineWidth']=1.5,ctx['beginPath'](),ctx['moveTo'](-0xf,-0xf),ctx['lineTo'](-0xf,-0x23),ctx['stroke'](),ctx['beginPath'](),ctx['arc'](-0xf,-0x23,0x4,Math['PI'],0x0),ctx['stroke'](),ctx['fillStyle']='#059669',ctx['font']='bold\x2010px\x20Pretendard',ctx['textAlign']='center',ctx['fillText']('PROTECT',0x0,-0x2d),ctx['restore']();}function drawLauncher(a,b,c){const d=margin+a*scale,e=canvas['height']-margin;ctx['save'](),ctx['translate'](d,e);if(c){ctx['fillStyle']='#334155';for(let f=-0x12;f<=0xa;f+=0xa){ctx['beginPath'](),ctx['arc'](f,-0x3,0x3,0x0,Math['PI']*0x2),ctx['fill']();}ctx['fillStyle']=b,ctx['fillRect'](-0x16,-0xf,0x23,0xc),ctx['fillRect'](0xd,-0xd,0xa,0xa),ctx['rotate'](-Math['PI']/0x6),ctx['fillStyle']='#475569',ctx['fillRect'](-0xf,-0x14,0x1e,0x6);}else ctx['strokeStyle']='#475569',ctx['lineWidth']=0x2,ctx['beginPath'](),ctx['moveTo'](-0xf,0x0),ctx['lineTo'](-0xa,-0xa),ctx['moveTo'](0xf,0x0),ctx['lineTo'](0xa,-0xa),ctx['stroke'](),ctx['fillStyle']=b,ctx['fillRect'](-0x12,-0xc,0x24,0x6),ctx['fillStyle']='#64748b',ctx['fillRect'](-0xa,-0x12,0x14,0x6),ctx['rotate'](Math['PI']/0x4),ctx['fillStyle']=b,ctx['fillRect'](-0xf,-0xf,0x19,0xa),ctx['strokeStyle']='#ffffff',ctx['lineWidth']=0x1,ctx['strokeRect'](-0xf,-0xf,0x19,0xa);ctx['restore']();}function drawBase(){ctx['clearRect'](0x0,0x0,canvas['width'],canvas['height']);const a=parseFloat(document['getElementById']('v1')['value'])||0x0,b=(parseFloat(document['getElementById']('theta1')['value'])||0x0)*Math['PI']/0xb4,c=parseFloat(document['getElementById']('gravity')['value'])||9.8,d=parseFloat(document['getElementById']('startX2')['value'])||0x0,e=a*a*Math['sin'](0x2*b)/c;ctx['strokeStyle']='#e2e8f0',ctx['lineWidth']=0x1,ctx['font']='10px\x20Pretendard',ctx['fillStyle']='#94a3b8';const f=0x64;for(let i=0x0;i<=0x1388;i+=f){const j=margin+i*scale;if(j>canvas['width'])break;ctx['beginPath'](),ctx['moveTo'](j,0x0),ctx['lineTo'](j,canvas['height']-margin),ctx['stroke']();if(i%0x1f4===0x0)ctx['fillText'](i+'m',j-0xa,canvas['height']-margin+0x14);}for(let k=0x0;k<=0xbb8;k+=f){const l=canvas['height']-margin-k*scale;if(l<0x0)break;ctx['beginPath'](),ctx['moveTo'](margin,l),ctx['lineTo'](canvas['width'],l),ctx['stroke']();if(k%0x1f4===0x0)ctx['fillText'](k+'m',margin-0x2d,l+0x4);}ctx['strokeStyle']='#475569',ctx['lineWidth']=0x2,ctx['beginPath'](),ctx['moveTo'](margin,0x0),ctx['lineTo'](margin,canvas['height']-margin),ctx['lineTo'](canvas['width'],canvas['height']-margin),ctx['stroke']();const h=ctx['createLinearGradient'](0x0,canvas['height']-margin,0x0,canvas['height']);h['addColorStop'](0x0,'#cbd5e1'),h['addColorStop'](0x1,'#94a3b8'),ctx['fillStyle']=h,ctx['fillRect'](0x0,canvas['height']-margin,canvas['width'],margin),drawFacility(e),drawLauncher(0x0,'#991b1b',!![]),drawLauncher(d,'#1e40af',![]);}function drawObject(a,b,c,d){const e=margin+a*scale,f=canvas['height']-margin-b*scale;if(e<margin||e>canvas['width']||f>canvas['height']-margin)return;ctx['save'](),ctx['translate'](e,f),ctx['shadowBlur']=0xf,ctx['shadowColor']=c,ctx['fillStyle']=c,ctx['beginPath'](),ctx['arc'](0x0,0x0,0x4,0x0,Math['PI']*0x2),ctx['fill'](),ctx['shadowBlur']=0x0,ctx['font']='800\x2010px\x20Pretendard',ctx['fillText'](d,0xa,-0x5),ctx['restore']();}function run(){if(animationId)cancelAnimationFrame(animationId);const a=parseFloat(document['getElementById']('v1')['value'])||0x0,b=(parseFloat(document['getElementById']('theta1')['value'])||0x0)*Math['PI']/0xb4,c=parseFloat(document['getElementById']('startX2')['value'])||0x0,d=parseFloat(document['getElementById']('v2')['value'])||0x0,e=(parseFloat(document['getElementById']('theta2')['value'])||0x0)*Math['PI']/0xb4,f=parseFloat(document['getElementById']('delay')['value'])||0x0,h=parseFloat(document['getElementById']('gravity')['value'])||9.8,i=parseFloat(document['getElementById']('threshold')['value'])||0x5,j=a*a*Math['sin'](0x2*b)/h,k=Math['max'](j,c)+0x12c;scale=(canvas['width']-margin*0x2)/k;if(scale>1.5)scale=1.5;t=0x0,minD=Infinity,hasHit=![];const l=[],m=[];document['getElementById']('statusText')['innerText']='In\x20Flight',document['getElementById']('statusText')['className']='font-800\x20text-orange-500\x20uppercase\x20animate-pulse',document['getElementById']('minDist')['innerText']='---',addLog('시뮬레이션\x20가동.\x20표적\x20예상\x20위치:\x20'['concat'](j['toFixed'](0x1),'m'),'text-slate-800\x20font-bold');function n(){drawBase();let o=a*Math['cos'](b)*t,p=a*Math['sin'](b)*t-0.5*h*t*t,q=c,s=0x0;if(t>=f){let u=t-f;q=c+d*Math['cos'](e)*u,s=d*Math['sin'](e)*u-0.5*h*u*u;}if(p>=-0xa)l['push']({'x':o,'y':p});if(s>=-0xa&&t>=f)m['push']({'x':q,'y':s});l['length']>0x1&&(ctx['strokeStyle']='rgba(239,\x2068,\x2068,\x200.4)',ctx['lineWidth']=0x2,ctx['beginPath'](),l['forEach']((v,w)=>{const x=margin+v['x']*scale,y=canvas['height']-margin-v['y']*scale;if(w===0x0)ctx['moveTo'](x,y);else ctx['lineTo'](x,y);}),ctx['stroke']());m['length']>0x1&&(ctx['strokeStyle']='rgba(59,\x20130,\x20246,\x200.4)',ctx['lineWidth']=0x2,ctx['beginPath'](),m['forEach']((v,w)=>{const x=margin+v['x']*scale,y=canvas['height']-margin-v['y']*scale;if(w===0x0)ctx['moveTo'](x,y);else ctx['lineTo'](x,y);}),ctx['stroke']());if(p>=0x0&&!hasHit)drawObject(o,p,'#ef4444','SCUD');if(s>=0x0&&!hasHit&&t>=f)drawObject(q,s,'#3b82f6','PAC-3');if(p>=0x0&&s>=0x0&&!hasHit&&t>=f){const v=Math['sqrt'](Math['pow'](o-q,0x2)+Math['pow'](p-s,0x2));document['getElementById']('curDist')['innerText']=v['toFixed'](0x1);v<minD&&(minD=v,document['getElementById']('minDist')['innerText']=minD['toFixed'](0x2));if(v<=i){hasHit=!![],document['getElementById']('statusText')['innerText']='Intercepted',document['getElementById']('statusText')['className']='font-800\x20text-green-600\x20uppercase',addLog('요격\x20성공!\x20고도\x20'['concat'](p['toFixed'](0x1),'m.\x20시설을\x20방어했습니다.'),'text-green-600\x20font-bold');for(let w=0xa;w<0x28;w+=0xa){ctx['beginPath'](),ctx['fillStyle']=w>0x14?'rgba(251,\x20191,\x2036,\x200.3)':'#fbbf24',ctx['arc'](margin+o*scale,canvas['height']-margin-p*scale,w,0x0,Math['PI']*0x2),ctx['fill']();}cancelAnimationFrame(animationId);return;}}document['getElementById']('timer')['innerText']=t['toFixed'](0x2),t+=0.05;if(t>0x64||p<-0x2&&(s<-0x2||t<f)){if(!hasHit){document['getElementById']('statusText')['innerText']='Missed',document['getElementById']('statusText')['className']='font-800\x20text-red-500\x20uppercase';const x=Math['abs'](o-j);x<0x1e?addLog('요격\x20실패!\x20중요\x20시설이\x20파괴되었습니다.','text-red-600\x20font-bold'):addLog('요격\x20실패.\x20미사일이\x20표적\x20외\x20구역에\x20낙하함.','text-red-400');}cancelAnimationFrame(animationId);return;}animationId=requestAnimationFrame(n);}n();}thresholdInput['addEventListener']('input',a=>{radiusVal['innerText']=a['target']['value']+'m';}),window['addEventListener']('resize',initCanvas),window['onload']=initCanvas,runBtn['addEventListener']('click',run);</script>
+</body>
+</html>

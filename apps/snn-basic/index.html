@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  SNN 모형 실험 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNN 모형 실험 | 과학뽕 LAB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background: #f8fafc; color: #1e293b; overflow: hidden; }
+        canvas { cursor: crosshair; touch-action: none; }
+        .panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(0,0,0,0.08); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        input[type=range] { accent-color: #3b82f6; cursor: pointer; height: 6px; border-radius: 3px; }
+        .node-label { pointer-events: none; user-select: none; }
+        .btn-shadow { shadow-sm hover:shadow-md transition-shadow; }
+        .glass-header { background: rgba(255, 255, 255, 0.9); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+    </style>
+
+    
+    <meta name="gp-app" content="snn-basic">
+    <meta name="description" content="정해진 스파이킹 신경망 모형에서 뉴런별 파라미터와 시냅스 가중치를 조정하며 신호 전달을 관찰합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="SNN 모형 실험 | 과학뽕 LAB">
+    <meta property="og:description" content="정해진 스파이킹 신경망 모형에서 뉴런별 파라미터와 시냅스 가중치를 조정하며 신호 전달을 관찰합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/snn-basic/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    
+    <header class="p-4 flex justify-between items-center shrink-0 glass-header z-10 shadow-sm">
+        <div>
+            <p class="text-slate-500 text-xs">뉴런을 클릭하여 개별 파라미터와 시냅스 가중치를 정밀 조정하세요.</p>
+        </div>
+        <div class="flex gap-2">
+            <button id="resetViewBtn" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 btn-shadow">화면 맞춤</button>
+            <button id="resetSimBtn" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 btn-shadow">초기화</button>
+            <button id="pauseBtn" class="px-5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-lg">일시정지</button>
+        </div>
+    </header>
+
+    <main class="flex-1 relative flex overflow-hidden">
+        <canvas id="simCanvas" class="flex-1"></canvas>
+
+        
+        <div class="absolute top-6 left-6 pointer-events-none flex flex-col gap-4 w-64 z-10">
+            <section class="panel p-5 rounded-2xl pointer-events-auto shadow-xl border-l-4 border-l-blue-500">
+                <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Input Stimuli (입력 자극)</h2>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="triggerInput(0)" class="py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-bold text-blue-600">IN 1</button>
+                    <button onclick="triggerInput(1)" class="py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-bold text-blue-600">IN 2</button>
+                    <button onclick="triggerInput(2)" class="py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-bold text-blue-600">IN 3</button>
+                </div>
+            </section>
+
+            <section class="panel p-5 rounded-2xl pointer-events-auto shadow-xl border-l-4 border-l-purple-500">
+                <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Output Status (출력 상태)</h2>
+                <div id="output-list" class="space-y-3">
+                    
+                </div>
+            </section>
+        </div>
+
+        
+        <div id="editorPanel" class="absolute top-6 right-6 pointer-events-none w-80 z-10 hidden">
+            <section class="panel p-6 rounded-2xl pointer-events-auto shadow-2xl border-r-4 border-r-emerald-500 max-h-[85vh] overflow-y-auto no-scrollbar">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 id="editNeuronTitle" class="text-lg font-black text-emerald-600 uppercase tracking-tight">Neuron #0</h2>
+                        <span id="editNeuronType" class="text-[10px] px-2 py-0.5 bg-emerald-100 rounded-full text-emerald-700 font-bold">Type: Excitatory</span>
+                    </div>
+                    <button onclick="closeEditor()" class="text-slate-400 hover:text-slate-900 transition-colors">✕</button>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-2 font-bold">
+                            <label class="text-slate-500">역치 (Threshold)</label>
+                            <span id="val_threshold" class="text-emerald-600">1.00</span>
+                        </div>
+                        <input type="range" id="input_threshold" min="0.1" max="3.0" step="0.05" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-2 font-bold">
+                            <label class="text-slate-500">누설률 (Leak Rate)</label>
+                            <span id="val_leak" class="text-emerald-600">0.02</span>
+                        </div>
+                        <input type="range" id="input_leak" min="0.001" max="0.2" step="0.001" class="w-full">
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <h3 class="text-[10px] font-bold text-slate-400 uppercase mb-4 italic">Outgoing Synapses (Weights)</h3>
+                        <div id="synapseList" class="space-y-4">
+                            
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        
+        <div class="absolute bottom-6 right-6 panel px-4 py-2 rounded-full text-[10px] text-slate-500 flex items-center gap-3 shadow-md border border-slate-200">
+            <span class="flex items-center gap-1"><kbd class="bg-slate-100 border border-slate-300 px-1 rounded">Click</kbd> 뉴런 선택</span>
+            <span class="flex items-center gap-1"><kbd class="bg-slate-100 border border-slate-300 px-1 rounded">Drag</kbd> 화면 이동</span>
+            <span class="flex items-center gap-1"><kbd class="bg-slate-100 border border-slate-300 px-1 rounded">Wheel</kbd> 확대/축소</span>
+        </div>
+    </main>
+
+    <script>const canvas=document['getElementById']('simCanvas'),ctx=canvas['getContext']('2d');let width,height,isPaused=![],camera={'x':0x0,'y':0x0,'zoom':0.75},isDragging=![],lastMouse={'x':0x0,'y':0x0},selectedNeuron=null;const GLOBAL_SPEED=0x4;class Neuron{constructor(a,b,c,d){this['id']=a,this['type']=b,this['x']=c,this['y']=d,this['v']=0x0,this['threshold']=0x1,this['leak']=0.022,this['refractory']=0x0,this['spiking']=![],this['connections']=[];}['update'](){if(this['type']==='S')return;if(this['refractory']>0x0)this['refractory']--,this['v']=0x0,this['spiking']=![];else{this['v']-=this['v']*this['leak'];if(this['v']>=this['threshold'])this['spike']();else this['spiking']=![];}}['spike'](){this['v']=0x0,this['spiking']=!![],this['refractory']=0xf,this['connections']['forEach'](a=>{activeSpikes['push'](new Spike(this,a['target'],a['weight'],a['dist']));});}['receiveInput'](a){if(this['refractory']<=0x0){this['v']+=a;if(this['v']<0x0)this['v']=0x0;}}}class Spike{constructor(a,b,c,d){this['source']=a,this['target']=b,this['weight']=c,this['distance']=d,this['progress']=0x0,this['active']=!![];}['update'](){this['progress']+=GLOBAL_SPEED,this['progress']>=this['distance']&&(this['target']['receiveInput'](this['weight']),this['active']=![]);}['draw'](){const a=this['progress']/this['distance'],b=this['source']['x']+(this['target']['x']-this['source']['x'])*a,c=this['source']['y']+(this['target']['y']-this['source']['y'])*a,d=toScreen(b,c);ctx['beginPath'](),ctx['arc'](d['x'],d['y'],0x5*camera['zoom'],0x0,Math['PI']*0x2),ctx['fillStyle']=this['weight']<0x0?'#f43f5e':'#3b82f6',ctx['shadowBlur']=0xc*camera['zoom'],ctx['shadowColor']=ctx['fillStyle'],ctx['fill'](),ctx['shadowBlur']=0x0;}}let neurons=[],activeSpikes=[],outputScores={'A':0x0,'B':0x0,'C':0x0,'D':0x0};function initNetwork(){neurons=[],activeSpikes=[],selectedNeuron=null,closeEditor();const a=-0x258,b=0x15e,c=[];for(let j=0x0;j<0x3;j++){const k=new Neuron('IN-'['concat'](j+0x1),'S',a,-0xc8+j*0xc8);neurons['push'](k),c['push'](k);}const d=[];for(let l=0x0;l<0xa;l++){const m=new Neuron('HID-'['concat'](l+0x1),'E',a+b,-0x15e+l*0x50);neurons['push'](m),d['push'](m);}const e=[];for(let o=0x0;o<0x4;o++){const p=new Neuron('INH-'['concat'](o+0x1),'I',a+b*1.8,-0xe1+o*0x96);neurons['push'](p),e['push'](p);}const f=[],g=['A','B','C','D'];for(let q=0x0;q<0x4;q++){const r=new Neuron('OUT-'['concat'](g[q]),'O',a+b*2.8,-0xe1+q*0x96);neurons['push'](r),f['push'](r);}const h=(u,v,x)=>{const y=Math['sqrt'](Math['pow'](u['x']-v['x'],0x2)+Math['pow'](u['y']-v['y'],0x2));u['connections']['push']({'target':v,'dist':y,'weight':x});};c['forEach'](t=>d['forEach'](u=>{const v=Math['abs'](t['y']-u['y']);if(v<0x15e)h(t,u,Math['max'](0.2,0.8-v/0x1f4));})),d['forEach'](s=>{f['forEach']((t,u)=>{const v=Math['abs'](s['y']-t['y']);v<0xfa&&(h(s,t,0.6),h(s,e[u],0.4));});}),e['forEach']((s,t)=>{f['forEach']((u,v)=>{if(t!==v)h(s,u,-0x2);});}),renderOutputList();}function renderOutputList(){const a=document['getElementById']('output-list');a['innerHTML']='',['A','B','C','D']['forEach'](b=>{a['innerHTML']+='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20id=\x22stat_'['concat'](b,'\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20justify-between\x20text-[10px]\x20mb-1\x20font-bold\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-slate-500\x22>NEURON\x20OUT-')['concat'](b,'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22val\x20text-blue-600\x22>0%</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22h-2\x20bg-slate-100\x20border\x20border-slate-200\x20rounded-full\x20overflow-hidden\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22bar\x20h-full\x20bg-purple-500\x20w-0\x20transition-all\x20duration-75\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20');});}function getMousePos(a){const b=canvas['getBoundingClientRect'](),c=canvas['width']/b['width'],d=canvas['height']/b['height'];return{'x':(a['clientX']-b['left'])*c,'y':(a['clientY']-b['top'])*d};}function toScreen(a,b){return{'x':(a-camera['x'])*camera['zoom']+width/0x2,'y':(b-camera['y'])*camera['zoom']+height/0x2};}function fromScreen(a,b){return{'x':(a-width/0x2)/camera['zoom']+camera['x'],'y':(b-height/0x2)/camera['zoom']+camera['y']};}function update(){if(isPaused)return;neurons['forEach'](a=>a['update']());for(let a=activeSpikes['length']-0x1;a>=0x0;a--){activeSpikes[a]['update']();if(!activeSpikes[a]['active'])activeSpikes['splice'](a,0x1);}['A','B','C','D']['forEach'](b=>{const c=neurons['find'](e=>e['id']==='OUT-'['concat'](b));if(c&&c['spiking'])outputScores[b]=Math['min'](0x64,outputScores[b]+0x32);outputScores[b]*=0.94;const d=document['getElementById']('stat_'['concat'](b));d&&(d['querySelector']('.bar')['style']['width']=outputScores[b]+'%',d['querySelector']('.val')['innerText']=Math['round'](outputScores[b])+'%');});}function draw(){ctx['clearRect'](0x0,0x0,width,height),ctx['fillStyle']='#f8fafc',ctx['fillRect'](0x0,0x0,width,height);const a=0x64*camera['zoom'];ctx['beginPath'](),ctx['strokeStyle']='#e2e8f0',ctx['lineWidth']=0x1;for(let b=(-camera['x']*camera['zoom']+width/0x2)%a;b<width;b+=a){ctx['moveTo'](b,0x0),ctx['lineTo'](b,height);}for(let c=(-camera['y']*camera['zoom']+height/0x2)%a;c<height;c+=a){ctx['moveTo'](0x0,c),ctx['lineTo'](width,c);}ctx['stroke'](),neurons['forEach'](d=>{const e=toScreen(d['x'],d['y']),f=selectedNeuron===d;d['connections']['forEach'](g=>{const h=toScreen(g['target']['x'],g['target']['y']),i=selectedNeuron===g['target'],j=f||i;ctx['beginPath'](),ctx['moveTo'](e['x'],e['y']),ctx['lineTo'](h['x'],h['y']);const k=j?0.8:0.35,l=Math['abs'](g['weight']);ctx['strokeStyle']=g['weight']<0x0?'rgba(244,\x2063,\x2094,\x20'['concat'](k*l,')'):'rgba(59,\x20130,\x20246,\x20'['concat'](k*l,')'),ctx['lineWidth']=(j?0x3:1.5)*l*camera['zoom'],ctx['stroke']();if(camera['zoom']>0.8&&l>0.5){const m=e['x']+(h['x']-e['x'])*0.7,o=e['y']+(h['y']-e['y'])*0.7;ctx['fillStyle']=ctx['strokeStyle'],ctx['beginPath'](),ctx['arc'](m,o,0x2*camera['zoom'],0x0,Math['PI']*0x2),ctx['fill']();}});}),activeSpikes['forEach'](d=>d['draw']()),neurons['forEach'](d=>{const e=toScreen(d['x'],d['y']),f=selectedNeuron===d,g=(d['type']==='S'||d['type']==='O'?0x14:0xe)*camera['zoom'];f&&(ctx['beginPath'](),ctx['arc'](e['x'],e['y'],g+0xa*camera['zoom'],0x0,Math['PI']*0x2),ctx['strokeStyle']='#10b981',ctx['setLineDash']([0x6,0x4]),ctx['lineWidth']=2.5,ctx['stroke'](),ctx['setLineDash']([]));ctx['beginPath'](),ctx['arc'](e['x'],e['y'],g,0x0,Math['PI']*0x2);let h='#cbd5e1';if(d['type']==='E')h='rgba(16,\x20185,\x20129,\x20'['concat'](0.5+d['v']*0.5,')');else{if(d['type']==='I')h='rgba(244,\x2063,\x2094,\x20'['concat'](0.5+d['v']*0.5,')');else{if(d['type']==='S')h='#3b82f6';else{if(d['type']==='O')h='#a855f7';}}}d['spiking']&&(h='#facc15',ctx['shadowBlur']=0x23*camera['zoom'],ctx['shadowColor']='#facc15'),ctx['fillStyle']=h,ctx['fill'](),ctx['shadowBlur']=0x0,ctx['strokeStyle']=f?'#059669':'rgba(0,0,0,0.15)',ctx['lineWidth']=(f?0x4:0x2)*camera['zoom'],ctx['stroke'](),camera['zoom']>0.4&&(ctx['fillStyle']=f?'#064e3b':'#1e293b',ctx['font']='bold\x20'['concat'](0xb*camera['zoom'],'px\x20Pretendard'),ctx['textAlign']='center',ctx['fillText'](d['id'],e['x'],e['y']+0x4*camera['zoom']));});}function triggerInput(a){const b=neurons['filter'](c=>c['type']==='S');if(b[a])b[a]['spike']();}function openEditor(a){selectedNeuron=a;const b=document['getElementById']('editorPanel');b['classList']['remove']('hidden'),document['getElementById']('editNeuronTitle')['innerText']=a['id'],document['getElementById']('editNeuronType')['innerText']='Role:\x20'['concat'](a['type']==='S'?'Sensor':a['type']==='E'?'Excitatory':a['type']==='I'?'Inhibitory':'Output');const c=document['getElementById']('input_threshold'),d=document['getElementById']('input_leak');c['value']=a['threshold'],d['value']=a['leak'],document['getElementById']('val_threshold')['innerText']=a['threshold']['toFixed'](0x2),document['getElementById']('val_leak')['innerText']=a['leak']['toFixed'](0x3);const e=document['getElementById']('synapseList');e['innerHTML']='',a['connections']['length']===0x0&&(e['innerHTML']='<p\x20class=\x22text-[10px]\x20text-slate-400\x20italic\x20text-center\x20py-4\x22>연결된\x20하위\x20뉴런이\x20없습니다.</p>'),a['connections']['forEach']((f,g)=>{const h=document['createElement']('div');h['className']='bg-slate-50\x20p-3\x20rounded-xl\x20border\x20border-slate-200\x20hover:border-blue-300\x20transition-colors',h['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20justify-between\x20text-[10px]\x20mb-2\x20font-bold\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-slate-500\x22>To:\x20<b\x20class=\x22text-slate-800\x22>'['concat'](f['target']['id'],'</b></span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-blue-600\x20font-mono\x20weight-label\x22>')['concat'](f['weight']['toFixed'](0x2),'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22range\x22\x20min=\x22-3.0\x22\x20max=\x223.0\x22\x20step=\x220.05\x22\x20value=\x22')['concat'](f['weight'],'\x22\x20class=\x22w-full\x20h-1\x20synapse-weight-input\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20');const j=h['querySelector']('.synapse-weight-input'),k=h['querySelector']('.weight-label');j['oninput']=l=>{const m=parseFloat(l['target']['value']);f['weight']=m,k['innerText']=m['toFixed'](0x2),k['className']=m<0x0?'text-rose-500\x20font-mono\x20weight-label':'text-blue-600\x20font-mono\x20weight-label';},e['appendChild'](h);});}function closeEditor(){selectedNeuron=null,document['getElementById']('editorPanel')['classList']['add']('hidden');}document['getElementById']('input_threshold')['oninput']=a=>{selectedNeuron&&(selectedNeuron['threshold']=parseFloat(a['target']['value']),document['getElementById']('val_threshold')['innerText']=selectedNeuron['threshold']['toFixed'](0x2));},document['getElementById']('input_leak')['oninput']=a=>{selectedNeuron&&(selectedNeuron['leak']=parseFloat(a['target']['value']),document['getElementById']('val_leak')['innerText']=selectedNeuron['leak']['toFixed'](0x3));},canvas['onmousedown']=a=>{const b=getMousePos(a),c=fromScreen(b['x'],b['y']),d=neurons['find'](f=>{const g=f['x']-c['x'],h=f['y']-c['y'],i=f['type']==='S'||f['type']==='O'?0x18:0x12;return Math['sqrt'](g*g+h*h)<i;});d?openEditor(d):(isDragging=!![],lastMouse={'x':a['clientX'],'y':a['clientY']});},window['onmousemove']=a=>{isDragging&&(camera['x']-=(a['clientX']-lastMouse['x'])/camera['zoom'],camera['y']-=(a['clientY']-lastMouse['y'])/camera['zoom'],lastMouse={'x':a['clientX'],'y':a['clientY']});},window['onmouseup']=()=>isDragging=![],canvas['onwheel']=a=>{a['preventDefault']();const b=Math['pow'](1.1,-a['deltaY']/0xc8),c=getMousePos(a),d=fromScreen(c['x'],c['y']);camera['zoom']=Math['max'](0.15,Math['min'](0x4,camera['zoom']*b));const f=fromScreen(c['x'],c['y']);camera['x']+=d['x']-f['x'],camera['y']+=d['y']-f['y'];},document['getElementById']('pauseBtn')['onclick']=a=>{isPaused=!isPaused,a['target']['innerText']=isPaused?'재개':'일시정지',a['target']['classList']['toggle']('bg-blue-600'),a['target']['classList']['toggle']('bg-emerald-600');},document['getElementById']('resetSimBtn')['onclick']=initNetwork,document['getElementById']('resetViewBtn')['onclick']=()=>camera={'x':0x0,'y':0x0,'zoom':0.75};function resize(){width=canvas['width']=canvas['clientWidth'],height=canvas['height']=canvas['clientHeight'];}window['onresize']=resize,window['onload']=()=>{resize(),initNetwork(),function a(){update(),draw(),requestAnimationFrame(a);}();};</script>
+</body>
+</html>

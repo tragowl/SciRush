@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<!--
+  XOR 딥러닝 학습기 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XOR 딥러닝 학습기 | 과학뽕 LAB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #020617; color: #e2e8f0; overflow: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .chalk-font { font-family: 'Comic Sans MS', cursive, sans-serif; }
+        
+        .link { fill: none; stroke: #334155; stroke-width: 2px; transition: stroke-width 0.1s, stroke 0.1s, opacity 0.1s; opacity: 0.3; }
+        .link-forward { stroke: #fbce07; stroke-width: 4px; opacity: 0.9; stroke-dasharray: 8; animation: dash-fwd 0.4s linear infinite; filter: drop-shadow(0 0 6px rgba(251,206,7,0.6)); }
+        .link-backward { stroke: #10b981; stroke-width: 4px; opacity: 0.9; stroke-dasharray: 8; animation: dash-bwd 0.4s linear infinite; filter: drop-shadow(0 0 6px rgba(16,185,129,0.6)); }
+        .link-loss { stroke: #ef4444; stroke-width: 3px; stroke-dasharray: 5; opacity: 0.8; animation: dash-fwd 0.5s linear infinite; }
+        
+        .link-highlight { stroke: #fbce07 !important; stroke-width: 5px !important; opacity: 1 !important; filter: drop-shadow(0 0 8px rgba(251,206,7,0.8)); }
+        .link-dimmed { opacity: 0.05 !important; }
+
+        @keyframes dash-fwd { to { stroke-dashoffset: -16; } }
+        @keyframes dash-bwd { to { stroke-dashoffset: 16; } }
+
+        .node { transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1); stroke-width: 3px; }
+        .node-active { stroke: #fbce07; filter: drop-shadow(0 0 12px rgba(251,206,7,0.8)); transform: scale(1.15); }
+        .node-active-bwd { stroke: #10b981; filter: drop-shadow(0 0 12px rgba(16,185,129,0.8)); transform: scale(1.15); }
+        .node-truth { stroke: #10b981; fill: #064e3b; }
+        
+        .node-hover-glow {
+            stroke: #fbce07 !important;
+            fill: #1e1b04 !important;
+            stroke-width: 4px !important;
+            filter: drop-shadow(0 0 18px rgba(251,206,7,1)) !important;
+            transform: scale(1.3) !important;
+        }
+
+        .matrix-container { fill: #0f172a; stroke: #334155; stroke-width: 2px; transition: all 0.1s; }
+        .matrix-active { stroke: #fbce07; stroke-width: 3px; filter: drop-shadow(0 0 10px rgba(251,206,7,0.3)); }
+        .matrix-active-bwd { stroke: #10b981; stroke-width: 3px; filter: drop-shadow(0 0 10px rgba(16,185,129,0.3)); }
+        
+        .matrix-cell { cursor: pointer; transition: all 0.1s; }
+        .matrix-cell:hover { font-weight: 900; transform: scale(1.2); }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 14px; height: 14px; border-radius: 50%; 
+            background: #eab308; cursor: pointer;
+            box-shadow: 0 0 5px rgba(234,179,8,0.5);
+        }
+        input[type=range].emerald-thumb::-webkit-slider-thumb {
+            background: #10b981; box-shadow: 0 0 5px rgba(16,185,129,0.5);
+        }
+
+        .loss-flash { animation: flash-green 0.5s ease-out; }
+        @keyframes flash-green {
+            0% { color: #10b981; filter: brightness(2); }
+            100% { color: inherit; filter: brightness(1); }
+        }
+    </style>
+
+    
+    <meta name="gp-app" content="xor">
+    <meta name="description" content="인공지능이 논리 XOR 문제를 풀기 위해 경사하강법과 역전파로 가중치를 수정하며 학습하는 과정을 확인합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="XOR 딥러닝 학습기 | 과학뽕 LAB">
+    <meta property="og:description" content="인공지능이 논리 XOR 문제를 풀기 위해 경사하강법과 역전파로 가중치를 수정하며 학습하는 과정을 확인합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/xor/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body class="w-screen h-screen flex flex-col">
+    
+    
+    <div class="min-h-[6.5rem] px-8 py-4 flex justify-end items-center border-b border-slate-800 bg-slate-900/50 z-10 relative shadow-md">
+        <div class="flex flex-col items-end gap-2">
+            <div class="flex gap-4">
+                <div class="bg-slate-800/80 px-5 py-3 rounded-xl border border-slate-700 flex flex-col justify-center min-w-[140px]">
+                    <div class="flex justify-between w-full mb-1.5">
+                        <span class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">Learning Rate</span>
+                        <span id="lr-val" class="text-[12px] text-yellow-400 font-mono font-bold">1.5</span>
+                    </div>
+                    <input type="range" id="lr-slider" min="0.1" max="5.0" step="0.1" value="1.5" class="w-full h-1.5 bg-slate-900 rounded-lg appearance-none cursor-pointer mt-1" oninput="updateLR(this.value)">
+                </div>
+
+                <div class="bg-slate-800/80 px-5 py-3 rounded-xl border border-slate-700 flex flex-col justify-center min-w-[160px]">
+                    <div class="flex justify-between w-full mb-1.5">
+                        <span class="text-[10px] text-slate-400 font-bold tracking-widest uppercase">Speed Multiplier</span>
+                        <span id="speed-val" class="text-[12px] text-emerald-400 font-mono font-bold">x3</span>
+                    </div>
+                    <input type="range" id="speed-slider" min="1" max="100" step="1" value="3" class="w-full h-1.5 bg-slate-900 rounded-lg appearance-none cursor-pointer mt-1 emerald-thumb" oninput="updateSpeed(this.value)">
+                </div>
+                
+                <button onclick="resetEngine()" class="bg-slate-800 hover:bg-rose-900/50 text-slate-300 hover:text-rose-400 px-4 py-3 rounded-xl border border-slate-700 hover:border-rose-500/50 flex items-center justify-center transition-all shadow-sm group" title="엔진 초기화">
+                    <svg class="w-6 h-6 group-hover:-rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+
+                <button id="auto-btn" onclick="toggleAutoPlay()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl border border-indigo-500 flex items-center gap-4 transition-all shadow-[0_0_15px_rgba(79,70,229,0.3)] min-w-[180px]">
+                    <div class="relative flex h-4 w-4">
+                      <span id="auto-ping" class="absolute inline-flex h-full w-full rounded-full bg-white opacity-0 transition-opacity"></span>
+                      <span id="auto-dot" class="relative inline-flex rounded-full h-4 w-4 bg-white/40 transition-colors"></span>
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <span class="text-[10px] font-bold tracking-widest uppercase opacity-80" id="auto-label">Auto Run</span>
+                        <span class="text-xl font-black tracking-wide leading-none" id="auto-text">START</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="flex-1 relative overflow-hidden flex flex-col bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0iIzMzNDE1NSIvPjwvc3ZnPg==')]">
+        
+        
+        <div class="w-full flex justify-center pt-8 pb-2">
+            <div class="bg-slate-800/40 backdrop-blur-sm px-10 py-4 rounded-2xl border border-white/5 flex items-center gap-8 shadow-2xl">
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-[0.2em] mb-1">Deep Learning Essence</span>
+                    <h3 class="text-lg font-bold text-white/90">인공지능의 본질: <span class="text-indigo-300">오차를 줄이는 최적의 가중치 찾기</span></h3>
+                </div>
+                <div class="h-8 w-px bg-slate-700"></div>
+                <div class="flex gap-10">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Training Progress</span>
+                        <span class="text-xs font-mono font-medium text-slate-300">Epoch: <span id="banner-epoch" class="text-indigo-400">0</span></span>
+                    </div>
+                    <div class="flex flex-col min-w-[120px]">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Current Error (MSE)</span>
+                        <span class="text-lg font-mono font-black text-emerald-400 transition-all duration-300" id="banner-loss">0.25000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 relative w-full h-full" id="board-container">
+            <svg id="svg-canvas" class="w-full h-full absolute inset-0"></svg>
+        </div>
+
+        
+        <div id="info-panel" class="bg-slate-900/95 border-t border-slate-700 p-6 flex flex-col gap-4 z-30 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+            <div class="max-w-6xl mx-auto w-full flex justify-between items-center">
+                <div class="flex items-center gap-6">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-800 border-2 border-slate-700 flex items-center justify-center flex-shrink-0 transition-colors" id="step-indicator">
+                        <span class="text-3xl font-black text-slate-400" id="step-num">0</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white mb-1" id="step-title">엔진 대기 중</h2>
+                        <p class="text-slate-400 text-sm max-w-xl leading-relaxed" id="step-desc">
+                            우측 상단의 START 버튼을 눌러 자동 학습을 시작하거나, 하단 버튼으로 수동 진행하세요.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 items-center">
+                    <button onclick="resetEngine()" class="px-4 py-2 text-xs font-bold text-slate-500 hover:text-rose-400 uppercase transition hover:bg-slate-800 rounded-lg">Reset</button>
+                    <div id="manual-controls" class="flex bg-slate-800/80 rounded-full p-1.5 border border-white/10 shadow-lg transition-opacity duration-300">
+                        <button onclick="nextStep()" id="main-btn" class="px-10 py-3.5 bg-yellow-500 hover:bg-yellow-400 text-black font-black rounded-full transition-all text-base min-w-[240px] shadow-[0_0_20px_rgba(251,206,7,0.3)]">
+                            MANUAL START
+                        </button>
+                        <button onclick="nextStep()" class="p-3.5 hover:bg-slate-700 rounded-full transition text-white ml-1">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>let currentLearningRate=1.5,currentStep=0x0,epochCount=0x0,epochData=null,autoPlayTimer=null,isAutoPlaying=![],autoSpeedDelay=0x14d;function updateLR(a){currentLearningRate=parseFloat(a),document['getElementById']('lr-val')['innerText']=currentLearningRate['toFixed'](0x1);}function updateSpeed(a){const b=parseInt(a);document['getElementById']('speed-val')['innerText']='x'['concat'](b),autoSpeedDelay=Math['max'](0xa,0x3e8/b),updateUI();}function toggleAutoPlay(){isAutoPlaying=!isAutoPlaying;const a=document['getElementById']('auto-btn'),b=document['getElementById']('auto-ping'),c=document['getElementById']('auto-dot'),d=document['getElementById']('auto-text'),e=document['getElementById']('manual-controls'),f=document['getElementById']('main-btn');if(isAutoPlaying){a['className']='bg-rose-600\x20hover:bg-rose-500\x20text-white\x20px-8\x20py-3\x20rounded-xl\x20border\x20border-rose-500\x20flex\x20items-center\x20gap-4\x20transition-all\x20shadow-[0_0_15px_rgba(225,29,72,0.4)]\x20min-w-[180px]',b['classList']['remove']('opacity-0'),b['classList']['add']('animate-ping'),c['className']='relative\x20inline-flex\x20rounded-full\x20h-4\x20w-4\x20bg-white',d['innerText']='STOP',e['classList']['add']('opacity-40','pointer-events-none'),f['innerText']='AUTO\x20RUNNING...';if(currentStep===0x0)nextStep();autoStep();}else a['className']='bg-indigo-600\x20hover:bg-indigo-500\x20text-white\x20px-8\x20py-3\x20rounded-xl\x20border\x20border-indigo-500\x20flex\x20items-center\x20gap-4\x20transition-all\x20shadow-[0_0_15px_rgba(79,70,229,0.3)]\x20min-w-[180px]',b['classList']['add']('opacity-0'),b['classList']['remove']('animate-ping'),c['className']='relative\x20inline-flex\x20rounded-full\x20h-4\x20w-4\x20bg-white/40\x20transition-colors',d['innerText']='START',e['classList']['remove']('opacity-40','pointer-events-none'),updateUI(),clearTimeout(autoPlayTimer);}const MathEngine={'zeros':(a,b)=>Array(a)['fill'](0x0)['map'](()=>Array(b)['fill'](0x0)),'sigmoid':a=>0x1/(0x1+Math['exp'](-a)),'dsigmoid':a=>a*(0x1-a),'matMul':(a,b)=>{let c=Array(a['length'])['fill'](0x0)['map'](()=>Array(b[0x0]['length'])['fill'](0x0));for(let d=0x0;d<a['length'];d++)for(let e=0x0;e<b[0x0]['length'];e++)for(let f=0x0;f<a[0x0]['length'];f++)c[d][e]+=a[d][f]*b[f][e];return c;},'matAdd':(a,b)=>a['map']((c,d)=>c['map']((e,f)=>e+(b['length']===0x1?b[0x0][f]:b[d][f]))),'matSub':(a,b)=>a['map']((c,d)=>c['map']((e,f)=>e-b[d][f])),'mapMat':(a,b)=>a['map'](c=>c['map'](d=>b(d))),'dotMult':(a,b)=>a['map']((c,d)=>c['map']((e,f)=>e*b[d][f])),'transpose':a=>a[0x0]['map']((b,c)=>a['map'](d=>d[c])),'sumRows':a=>{let b=Array(0x1)['fill'](0x0)['map'](()=>Array(a[0x0]['length'])['fill'](0x0));for(let c=0x0;c<a['length'];c++)for(let d=0x0;d<a[0x0]['length'];d++)b[0x0][d]+=a[c][d];return b;},'scalarMul':(a,b)=>a['map'](c=>c['map'](d=>d*b))},X=[[0x0,0x0],[0x0,0x1],[0x1,0x0],[0x1,0x1]],Y=[[0x0],[0x1],[0x1],[0x0]],strX=['[0,\x200]','[0,\x201]','[1,\x200]','[1,\x201]'],initialNet={'w1':[[0.8,-0.9],[-1.2,1.1]],'b1':[[-0.5,0.5]],'w2':[[1.2,-0.8,0x1],[-0x1,1.4,-0.9]],'b2':[[0.2,-0.3,0.4]],'w3':[[-1.2],[1.5],[-0x1]],'b3':[[0.1]]},deepCopy=a=>JSON['parse'](JSON['stringify'](a));let net=deepCopy(initialNet),vel={'w1':MathEngine['zeros'](0x2,0x2),'b1':MathEngine['zeros'](0x1,0x2),'w2':MathEngine['zeros'](0x2,0x3),'b2':MathEngine['zeros'](0x1,0x3),'w3':MathEngine['zeros'](0x3,0x1),'b3':MathEngine['zeros'](0x1,0x1)};const MU=0.9;function calculateEpoch(){let a=MathEngine['matAdd'](MathEngine['matMul'](X,net['w1']),net['b1']),b=MathEngine['mapMat'](a,MathEngine['sigmoid']),c=MathEngine['matAdd'](MathEngine['matMul'](b,net['w2']),net['b2']),d=MathEngine['mapMat'](c,MathEngine['sigmoid']),e=MathEngine['matAdd'](MathEngine['matMul'](d,net['w3']),net['b3']),f=MathEngine['mapMat'](e,MathEngine['sigmoid']),g=MathEngine['matSub'](f,Y),h=g['reduce']((t,u)=>t+u[0x0]*u[0x0],0x0)/0x4,i=MathEngine['dotMult'](g,MathEngine['mapMat'](f,MathEngine['dsigmoid'])),j=MathEngine['matMul'](MathEngine['transpose'](d),i),k=MathEngine['sumRows'](i),l=MathEngine['matMul'](i,MathEngine['transpose'](net['w3'])),m=MathEngine['dotMult'](l,MathEngine['mapMat'](d,MathEngine['dsigmoid'])),n=MathEngine['matMul'](MathEngine['transpose'](b),m),o=MathEngine['sumRows'](m),p=MathEngine['matMul'](m,MathEngine['transpose'](net['w2'])),q=MathEngine['dotMult'](p,MathEngine['mapMat'](b,MathEngine['dsigmoid'])),r=MathEngine['matMul'](MathEngine['transpose'](X),q),s=MathEngine['sumRows'](q);return{'A1':b,'A2':d,'A3':f,'MSE':h,'grads':{'dW3':j,'dB3':k,'dW2':n,'dB2':o,'dW1':r,'dB1':s}};}function autoStep(){if(!isAutoPlaying)return;nextStep(),autoPlayTimer=setTimeout(autoStep,autoSpeedDelay);}function nextStep(){currentStep===0x0?(epochData=calculateEpoch(),currentStep=0x1):currentStep++;if(currentStep===0x8)vel['w3']=MathEngine['matAdd'](MathEngine['scalarMul'](vel['w3'],MU),MathEngine['scalarMul'](epochData['grads']['dW3'],currentLearningRate)),vel['b3']=MathEngine['matAdd'](MathEngine['scalarMul'](vel['b3'],MU),MathEngine['scalarMul'](epochData['grads']['dB3'],currentLearningRate)),net['w3']=MathEngine['matSub'](net['w3'],vel['w3']),net['b3']=MathEngine['matSub'](net['b3'],vel['b3']);else{if(currentStep===0x9)vel['w2']=MathEngine['matAdd'](MathEngine['scalarMul'](vel['w2'],MU),MathEngine['scalarMul'](epochData['grads']['dW2'],currentLearningRate)),vel['b2']=MathEngine['matAdd'](MathEngine['scalarMul'](vel['b2'],MU),MathEngine['scalarMul'](epochData['grads']['dB2'],currentLearningRate)),net['w2']=MathEngine['matSub'](net['w2'],vel['w2']),net['b2']=MathEngine['matSub'](net['b2'],vel['b2']);else{if(currentStep===0xa)vel['w1']=MathEngine['matAdd'](MathEngine['scalarMul'](vel['w1'],MU),MathEngine['scalarMul'](epochData['grads']['dW1'],currentLearningRate)),vel['b1']=MathEngine['matAdd'](MathEngine['scalarMul'](vel['b1'],MU),MathEngine['scalarMul'](epochData['grads']['dB1'],currentLearningRate)),net['w1']=MathEngine['matSub'](net['w1'],vel['w1']),net['b1']=MathEngine['matSub'](net['b1'],vel['b1']);else currentStep===0xc&&(epochCount++,epochData=calculateEpoch(),currentStep=0x1);}}updateUI(),draw();}function updateUI(){const a=document['getElementById']('step-num'),b=document['getElementById']('step-indicator'),c=document['getElementById']('step-title'),d=document['getElementById']('step-desc'),e=document['getElementById']('banner-epoch'),f=document['getElementById']('banner-loss');e['innerText']=epochCount;if(epochData){const i=parseFloat(f['innerText']),j=epochData['MSE'];f['innerText']=j['toFixed'](0x5),j<i&&(f['classList']['remove']('loss-flash'),void f['offsetWidth'],f['classList']['add']('loss-flash'));}if(currentStep===0x0&&epochCount===0x0)a['innerText']='0',a['className']='text-3xl\x20font-black\x20text-slate-400';else{a['innerText']=''['concat'](epochCount+0x1,'-')['concat'](currentStep);let k='text-slate-400';if(currentStep>=0x1&&currentStep<=0x7)k='text-yellow-500';else{if(currentStep>=0x8&&currentStep<=0xa)k='text-emerald-500';}a['className']='text-2xl\x20tracking-tighter\x20font-black\x20'['concat'](k);}if(currentStep>=0x1&&currentStep<=0x7)b['className']='w-16\x20h-16\x20rounded-2xl\x20flex\x20items-center\x20justify-center\x20flex-shrink-0\x20transition-colors\x20bg-yellow-500/20\x20border-2\x20border-yellow-500/50';else{if(currentStep>=0x8&&currentStep<=0xa)b['className']='w-16\x20h-16\x20rounded-2xl\x20flex\x20items-center\x20justify-center\x20flex-shrink-0\x20transition-colors\x20bg-emerald-500/20\x20border-2\x20border-emerald-500/50';else b['className']='w-16\x20h-16\x20rounded-2xl\x20bg-slate-800\x20border-2\x20border-slate-700\x20flex\x20items-center\x20justify-center\x20flex-shrink-0\x20transition-colors';}const g=['엔진\x20대기\x20중','순전파:\x20입력\x20→\x20은닉층\x201\x20연산','순전파:\x20시그모이드(Sigmoid)\x20활성화','순전파:\x20은닉층\x201\x20→\x20은닉층\x202\x20연산','순전파:\x20시그모이드(Sigmoid)\x20활성화','순전파:\x20은닉층\x202\x20→\x20출력\x20연산','순전파:\x20출력\x20도출\x20(예측\x20완료)','Loss(오차)\x20계산:\x20예측\x20vs\x20정답','역전파:\x20출력층(L3)\x20가중치/편향\x20업데이트','역전파:\x20은닉층2(L2)\x20가중치/편향\x20업데이트','역전파:\x20은닉층1(L1)\x20가중치/편향\x20업데이트','에폭\x20학습\x20완료'],h=['우측\x20상단의\x20START\x20버튼을\x20눌러\x20자동\x20학습을\x20시작하거나,\x20하단\x20버튼으로\x20수동\x20진행하세요.','4개의\x20입력\x20데이터가\x20가중치\x20행렬\x20W1과\x20내적되어\x20은닉층\x201로\x20전달됩니다.','노드별\x20고유값인\x20편향\x20B1이\x20더해지고,\x20시그모이드\x20함수를\x20통과하여\x20비선형성을\x20갖습니다.','은닉층\x201의\x20결과가\x20다음\x20가중치\x20W2를\x20거쳐\x20은닉층\x202로\x20전달됩니다.','노드별\x20편향\x20B2가\x20더해지고,\x20다시\x20시그모이드\x20활성화\x20함수를\x20통과합니다.','마지막\x20은닉층\x20결과가\x20출력\x20가중치\x20W3와\x20결합되어\x20최종\x20출력\x20노드로\x20이동합니다.','출력층\x20편향\x20B3가\x20더해져\x20각\x20데이터에\x20대한\x20최종\x20예측값(0~1)이\x20산출되었습니다.','도출된\x20예측값과\x20실제\x20정답을\x20비교하여\x20오차(MSE)를\x20계산합니다.','역전파:\x20오차를\x20바탕으로\x20모멘텀을\x20더해\x20W3,\x20B3\x20행렬\x20수치를\x20조정합니다.','역전파:\x20오차가\x20거꾸로\x20흘러\x20W2,\x20B2\x20행렬의\x20수치를\x20최적화\x20방향으로\x20조정합니다.','역전파:\x20초기\x20은닉층까지\x20오차가\x20도달하여\x20W1,\x20B1을\x20수정하며\x20에폭을\x20마칩니다.','1\x20에폭이\x20완료되었습니다.\x20예측값이\x20정답에\x20점점\x20수렴하는지\x20관찰하세요.'];if(g[currentStep]){c['innerHTML']=g[currentStep]+(currentStep===0x7&&epochData?'\x20<span\x20class=\x22text-sm\x20font-normal\x20text-rose-400\x20ml-2\x22>(MSE:\x20'['concat'](epochData['MSE']['toFixed'](0x5),')</span>'):''),d['innerText']=h[currentStep];if(!isAutoPlaying){let l=g[currentStep];if(currentStep===0x0)l='MANUAL\x20START';if(currentStep===0xb)l='NEXT\x20EPOCH\x20🚀';document['getElementById']('main-btn')['innerText']=l;}}}function resetEngine(){isAutoPlaying&&toggleAutoPlay(),net=deepCopy(initialNet),vel={'w1':MathEngine['zeros'](0x2,0x2),'b1':MathEngine['zeros'](0x1,0x2),'w2':MathEngine['zeros'](0x2,0x3),'b2':MathEngine['zeros'](0x1,0x3),'w3':MathEngine['zeros'](0x3,0x1),'b3':MathEngine['zeros'](0x1,0x1)},currentStep=0x0,epochCount=0x0,epochData=null,document['getElementById']('banner-epoch')['innerText']='0',document['getElementById']('banner-loss')['innerText']='0.25000',updateUI(),draw();}const svg=d3['select']('#svg-canvas');function draw(){const a=document['getElementById']('board-container')['clientWidth'],b=document['getElementById']('board-container')['clientHeight'];if(!a||!b)return;svg['selectAll']('*')['remove']();const c=[a*0.12,a*0.35,a*0.58,a*0.81,a*0.93],d=[],e=b*0.65,f=b*0.12,g=(p,q)=>{const r=e-(q-0x1)*f/0x2;for(let s=0x0;s<q;s++){d['push']({'id':'L'['concat'](p,'-')['concat'](s),'x':c[p],'y':r+s*f,'layer':p,'idx':s});}};g(0x0,0x4),g(0x1,0x2),g(0x2,0x3),g(0x3,0x4),g(0x4,0x4);const i=(c[0x0]+c[0x1])/0x2,j=(c[0x1]+c[0x2])/0x2,k=(c[0x2]+c[0x3])/0x2,l=b*0.12,m=b*0.29,n=(p,q,r,s,t,u,v)=>{const x=0x46,y=0x20,z=r['length'],A=r[0x0]['length'],B=svg['append']('g')['attr']('transform','translate('['concat'](p-A*x/0x2,',\x20')['concat'](q-z*y/0x2,')'));let C='matrix-container';if(t)C+='\x20matrix-active';else{if(u)C+='\x20matrix-active-bwd';}B['append']('rect')['attr']('width',A*x)['attr']('height',z*y)['attr']('rx',0x6)['attr']('class',C),B['append']('text')['attr']('x',A*x/0x2)['attr']('y',-0xa)['attr']('text-anchor','middle')['attr']('class','chalk-font\x20fill-slate-400\x20text-[11px]\x20tracking-wider\x20font-bold\x20uppercase')['text'](s),r['forEach']((D,E)=>{D['forEach']((F,G)=>{let H='fill-white';if(currentStep===0xa&&v['startsWith']('w1'))H='fill-emerald-400\x20font-black';if(currentStep===0x9&&v['startsWith']('w2'))H='fill-emerald-400\x20font-black';if(currentStep===0x8&&v['startsWith']('w3'))H='fill-emerald-400\x20font-black';if(currentStep===0xa&&v['startsWith']('b1'))H='fill-emerald-400\x20font-black';if(currentStep===0x9&&v['startsWith']('b2'))H='fill-emerald-400\x20font-black';if(currentStep===0x8&&v['startsWith']('b3'))H='fill-emerald-400\x20font-black';B['append']('text')['attr']('x',G*x+x/0x2)['attr']('y',E*y+y/0x2+0x5)['attr']('text-anchor','middle')['attr']('class','mono\x20matrix-cell\x20text-sm\x20'['concat'](H))['text'](F['toFixed'](0x3))['on']('mouseenter',function(){d3['select'](this)['classed']('fill-yellow-400\x20scale-125',!![])['classed']('fill-white',![]),svg['selectAll']('.link')['classed']('link-dimmed',!![]),svg['selectAll']('.node')['classed']('node-hover-glow',![]);let I=q-z*y/0x2-0x23;if(v==='w1')svg['selectAll']('.link-L0-L1-t'['concat'](G))['classed']('link-highlight',!![])['classed']('link-dimmed',![]);else{if(v==='w2')svg['selectAll']('.link-L1-L2-t'['concat'](G))['classed']('link-highlight',!![])['classed']('link-dimmed',![]);else{if(v==='w3')svg['selectAll']('.link-L2-L3-s'['concat'](E))['classed']('link-highlight',!![])['classed']('link-dimmed',![]);else{if(v==='b1')svg['selectAll']('.link')['classed']('link-dimmed',![]),svg['select']('#node-L1-i'['concat'](G))['classed']('node-hover-glow',!![]),I+=0xf;else{if(v==='b2')svg['selectAll']('.link')['classed']('link-dimmed',![]),svg['select']('#node-L2-i'['concat'](G))['classed']('node-hover-glow',!![]),I+=0xf;else{if(v==='b3'){svg['selectAll']('.link')['classed']('link-dimmed',![]);for(let J=0x0;J<0x4;J++)svg['select']('#node-L3-i'['concat'](J))['classed']('node-hover-glow',!![]);I+=0xf;}}}}}}svg['append']('text')['attr']('id','hover-val-popup')['attr']('x',p)['attr']('y',I)['attr']('text-anchor','middle')['attr']('class','mono\x20text-3xl\x20fill-yellow-400\x20font-black\x20drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]')['text'](F['toFixed'](0x4));})['on']('mouseleave',function(){d3['select'](this)['classed']('fill-yellow-400\x20scale-125',![])['classed']('fill-white',!![]),svg['selectAll']('.link')['classed']('link-dimmed',![])['classed']('link-highlight',![]),svg['selectAll']('.node')['classed']('node-hover-glow',![]),svg['select']('#hover-val-popup')['remove']();});});});};n(i,l,net['w1'],'Weight\x201',currentStep==0x1,currentStep==0xa,'w1'),n(i,m,net['b1'],'Bias\x201',currentStep==0x2,currentStep==0xa,'b1'),n(j,l,net['w2'],'Weight\x202',currentStep==0x3,currentStep==0x9,'w2'),n(j,m,net['b2'],'Bias\x202',currentStep==0x4,currentStep==0x9,'b2'),n(k,l,net['w3'],'Weight\x203',currentStep==0x5,currentStep==0x8,'w3'),n(k,m,net['b3'],'Bias\x203',currentStep==0x6,currentStep==0x8,'b3');const o=(p,q,r,s)=>{const t=d['filter'](v=>v['layer']===p),u=d['filter'](v=>v['layer']===q);t['forEach'](v=>{u['forEach'](x=>{let y='link\x20link-L'['concat'](p,'-L')['concat'](q,'-s')['concat'](v['idx'],'\x20link-L')['concat'](p,'-L')['concat'](q,'-t')['concat'](x['idx']);if(currentStep===r)y+='\x20link-forward';else{if(currentStep===s)y+='\x20link-backward';}const z=d3['linkHorizontal']()({'source':[v['x'],v['y']],'target':[x['x'],x['y']]});svg['append']('path')['attr']('class',y)['attr']('d',z);});});};o(0x0,0x1,0x1,0xa),o(0x1,0x2,0x3,0x9),o(0x2,0x3,0x5,0x8),d['filter'](p=>p['layer']===0x3)['forEach'](p=>{const q=d['find'](t=>t['layer']===0x4&&t['idx']===p['idx']);let r='link';if(currentStep===0x7)r+='\x20link-loss';const s=d3['linkHorizontal']()({'source':[p['x'],p['y']],'target':[q['x'],q['y']]});svg['append']('path')['attr']('class',r)['attr']('d',s);}),d['forEach'](p=>{const q=svg['append']('g')['attr']('transform','translate('['concat'](p['x'],',\x20')['concat'](p['y'],')')),r='node-L'['concat'](p['layer'],'-i')['concat'](p['idx']);if(p['layer']===0x0){let s='#475569';if(currentStep===0x1)s='#fbce07';if(currentStep===0xa)s='#10b981';q['append']('rect')['attr']('id',r)['attr']('x',-0x1c)['attr']('y',-0x12)['attr']('width',0x38)['attr']('height',0x24)['attr']('rx',0x6)['attr']('fill','#0f172a')['attr']('stroke',s)['attr']('stroke-width',0x2)['attr']('class','node'),q['append']('text')['attr']('text-anchor','middle')['attr']('dy','5')['attr']('class','mono\x20text-sm\x20fill-slate-300\x20font-bold\x20tracking-widest')['text'](strX[p['idx']]);}else{if(p['layer']===0x4)q['append']('circle')['attr']('id',r)['attr']('r',0x14)['attr']('class','node\x20node-truth')['attr']('fill','#064e3b')['attr']('stroke','#10b981'),q['append']('text')['attr']('text-anchor','middle')['attr']('dy','5')['attr']('class','mono\x20text-lg\x20fill-white\x20font-bold')['text'](Y[p['idx']][0x0]);else{let t='#334155',u='#050a09',v='',x='mono\x20text-sm\x20fill-slate-400',y=![];p['layer']==0x1&&currentStep>=0x2&&(t='#fbce07',currentStep==0x2&&(y=!![],u='#1e1b04'));p['layer']==0x2&&currentStep>=0x4&&(t='#fbce07',currentStep==0x4&&(y=!![],u='#1e1b04'));if(p['layer']==0x3){if(currentStep>=0x6){t='#10b981';if(currentStep==0x6)u='#064e3b';if(epochData&&epochData['A3']){v=epochData['A3'][p['idx']][0x0]['toFixed'](0x2),x='mono\x20text-base\x20fill-white\x20font-bold\x20drop-shadow';if(Math['abs'](epochData['A3'][p['idx']][0x0]-Y[p['idx']][0x0])<0.1)t='#34d399';}}else v='-';}else y&&(v='σ',x='mono\x20text-2xl\x20fill-yellow-400\x20font-black\x20drop-shadow');let z='node';if(y||p['layer']==0x3&&currentStep==0x6)z+='\x20node-active';let A=![];if(currentStep===0x8&&(p['layer']===0x2||p['layer']===0x3))A=!![];if(currentStep===0x9&&(p['layer']===0x1||p['layer']===0x2))A=!![];if(currentStep===0xa&&p['layer']===0x1)A=!![];if(A)z+='\x20node-active-bwd';q['append']('circle')['attr']('id',r)['attr']('r',0x18)['attr']('class',z)['attr']('fill',u)['attr']('stroke',t);if(v)q['append']('text')['attr']('text-anchor','middle')['attr']('dy',v==='σ'?'8':'5')['attr']('class',x)['text'](v);}}if(p['idx']===d['filter'](B=>B['layer']===p['layer'])['length']-0x1){const B=['INPUT\x20(X)','HIDDEN\x201','HIDDEN\x202','OUTPUT\x20(Y\x27)','TRUTH\x20(T)'];svg['append']('text')['attr']('x',p['x'])['attr']('y',p['y']+0x32)['attr']('text-anchor','middle')['attr']('class','mono\x20text-xs\x20fill-slate-500\x20font-bold\x20tracking-widest')['text'](B[p['layer']]);}});}window['onload']=draw,window['onresize']=draw;</script>
+</body>
+</html>

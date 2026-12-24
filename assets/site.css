@@ -1,0 +1,23 @@
+/*
+ * 과학뽕 LAB — 공통 레이아웃 (모든 페이지)
+ * Copyright (c) 2026 현석T · SPDX-License-Identifier: MIT
+ *
+ * 상단바 높이만큼 본문을 내려 줍니다.
+ * 화면을 꽉 채우는 앱은 높이를 calc(100vh - var(--gp-bar-h)) 로 잡으면 상단바와 겹치지 않습니다.
+ */
+:root { --gp-bar-h: 48px; }
+html.gp-bar-off { --gp-bar-h: 0px; }
+
+html body {
+  padding-top: var(--gp-bar-h) !important;
+  box-sizing: border-box !important;
+}
+
+gp-bar { display: block; position: fixed; top: 0; left: 0; right: 0; height: var(--gp-bar-h); z-index: 45; }
+html.gp-bar-off gp-bar { display: none; }
+gp-footer { display: block; }
+
+@media print {
+  gp-bar, gp-footer { display: none !important; }
+  html body { padding-top: 0 !important; }
+}

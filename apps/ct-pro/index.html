@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!--
+  CT 전문 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CT 전문 시뮬레이터 | 과학뽕 LAB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        input[type=range] { cursor: pointer; }
+        
+        .custom-file-upload {
+            display: inline-block;
+            padding: 10px 16px;
+            cursor: pointer;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .custom-file-upload:hover { background: #f1f5f9; border-color: #94a3b8; }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Sidebar transition */
+        #sidebar {
+            transition: width 0.3s ease, opacity 0.3s ease;
+        }
+        #sidebar.collapsed {
+            width: 0;
+            opacity: 0;
+            overflow: hidden;
+            border: none;
+        }
+        .sidebar-content {
+            width: 320px;
+        }
+        
+        /* Canvas container strict containment */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 0; /* Flexbox overflow fix */
+        }
+        canvas.strict-fit {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+
+    
+    <meta name="gp-app" content="ct-pro">
+    <meta name="description" content="라돈 변환(Radon Transform)과 필터 보정 역투영 원리를 직접 구동하여 단면을 영상화하는 정밀 시뮬레이터입니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="CT 전문 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="라돈 변환(Radon Transform)과 필터 보정 역투영 원리를 직접 구동하여 단면을 영상화하는 정밀 시뮬레이터입니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/ct-pro/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    
+    <header class="px-4 py-3 border-b border-slate-200 bg-white/80 backdrop-blur-xl z-50 shadow-sm flex-none">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-4">
+                <button id="sidebarToggle" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-colors" title="제어 패널 토글">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <label class="custom-file-upload text-[11px] font-bold flex items-center gap-2">
+                    <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    이미지 업로드
+                </label>
+                <button id="downloadBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-[11px] font-bold flex items-center gap-2 transition-all shadow-md">
+                    CSV 저장
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        
+        <aside id="sidebar" class="w-[320px] border-r border-slate-200 bg-white flex-shrink-0 z-40 relative h-full">
+            <div class="sidebar-content h-full overflow-y-auto p-5 flex flex-col gap-6">
+                
+                <h2 class="text-xs font-black text-slate-800 uppercase tracking-widest flex items-center gap-2 border-b border-slate-100 pb-3">
+                    제어 패널
+                </h2>
+                
+                <div class="space-y-6">
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase">해상도 (Resolution)</span>
+                            <span id="val-res" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">64x64</span>
+                        </div>
+                        <input type="range" id="resInput" min="32" max="128" step="32" value="64" class="w-full h-1.5 bg-slate-200 rounded-full appearance-none accent-blue-600">
+                    </div>
+
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase">검출기 채널 (Channels)</span>
+                            <span id="val-beams" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">40 Ch</span>
+                        </div>
+                        <input type="range" id="beamsInput" min="8" max="128" step="8" value="40" class="w-full h-1.5 bg-slate-200 rounded-full appearance-none accent-blue-600">
+                    </div>
+
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase">스캔 각도 단위 (Step Angle)</span>
+                            <span id="val-steps" class="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">2&deg;</span>
+                        </div>
+                        <input type="range" id="stepAngleInput" min="1" max="45" step="1" value="2" class="w-full h-1.5 bg-slate-200 rounded-full appearance-none accent-blue-600">
+                        <p class="text-[9px] text-slate-400 mt-1">단위가 클수록 측정 횟수가 적어 정보량이 감소합니다.</p>
+                    </div>
+
+                    
+                    <div class="space-y-3 border-t border-slate-100 pt-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-slate-500 uppercase">스캔 최대 범위 (Max Angle)</span>
+                            <span id="val-max-angle" class="text-xs font-mono font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md">360&deg;</span>
+                        </div>
+                        <input type="range" id="maxAngleInput" min="90" max="360" step="10" value="360" class="w-full h-1.5 bg-rose-200 rounded-full appearance-none accent-rose-500">
+                        <p class="text-[9px] text-slate-400 mt-1">360도 미만 스캔 시 정보 부족으로 인한 왜곡이 발생합니다.</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 space-y-3">
+                    <button id="scanBtn" class="w-full py-3.5 rounded-2xl font-black text-[13px] flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 bg-blue-600 text-white hover:bg-blue-700">
+                        <svg id="btnIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span id="btnText">스캔 시작</span>
+                    </button>
+                    <button id="resetBtn" class="w-full py-3 rounded-2xl font-bold text-[11px] tracking-widest uppercase flex items-center justify-center border-2 border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                        초기화
+                    </button>
+                </div>
+
+                
+                <div class="mt-2 p-4 bg-blue-50 rounded-2xl border border-blue-100 shadow-sm">
+                    <h3 class="text-xs font-bold text-blue-800 mb-2 flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        CT의 원리
+                    </h3>
+                    <div class="text-[11px] leading-relaxed text-blue-900/80 space-y-2.5">
+                        <p><b>1. 제한된 각도 스캔 (Limited Angle)</b><br>스캔 범위를 180도 등으로 제한하면, 획득하지 못한 각도의 정보가 누락되어 최종 이미지에 방향성 왜곡이 발생합니다.</p>
+                        <p><b>2. 시뮬레이터 CT의 원리</b><br>각 빔이 지나는 가상의 직선 경로 상에 있는 픽셀별 밝기를 합산하여 투과율을 계산, 실제 X선 감쇠를 모사합니다.</p>
+                        <p class="pt-1 border-t border-blue-200/50">수집된 1차원 데이터(<b>Sinogram</b>)는 수학적 역투영(<b>ART</b>)을 통해 2차원 단면으로 재구성됩니다.</p>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        
+        <main class="flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-50 flex flex-col gap-6 h-full relative">
+            
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[350px] flex-shrink-0">
+                
+                
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col relative overflow-hidden">
+                    <div class="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 z-10">Live Gantry View</div>
+                    <div class="canvas-container flex-1">
+                        <canvas id="gantryCanvas" class="strict-fit" style="object-fit: contain;"></canvas>
+                    </div>
+                </div>
+
+                
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-2 z-10">
+                        <div class="text-[11px] font-black text-slate-700 uppercase tracking-wider">Real-time Channel Signal</div>
+                        <div class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">Angle: <span id="label-curr-angle" class="text-blue-600">0</span>&deg;</div>
+                    </div>
+                    <div class="canvas-container flex-1">
+                        <canvas id="graphCanvas" class="strict-fit"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col relative flex-shrink-0 min-h-[160px]">
+                <div class="text-[11px] font-black text-slate-700 uppercase tracking-wider mb-3 px-2">Sinogram (Accumulated Data)</div>
+                <div class="flex-1 relative flex bg-slate-50 rounded-xl p-2 border border-slate-200 h-full">
+                    <div class="w-10 flex flex-col justify-between py-1 text-[9px] font-mono text-slate-500 font-bold">
+                        <span>CH 1</span>
+                        <span>CH 128</span>
+                    </div>
+                    <div class="flex-1 flex flex-col h-full relative min-h-0">
+                        <div class="flex-1 bg-[#020617] rounded-lg overflow-hidden relative shadow-inner w-full min-h-0">
+                            
+                            <canvas id="sinoCanvas" width="360" class="absolute inset-0 w-full h-full block" style="image-rendering: pixelated;"></canvas>
+                            <div id="sinoOverlay" class="absolute top-0 left-0 h-full w-[2px] bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,1)] z-10 transition-all duration-75"></div>
+                        </div>
+                        <div class="h-5 flex justify-between items-end px-1 text-[9px] font-mono text-slate-500 font-bold mt-1">
+                            <span>0&deg;</span>
+                            <span class="text-slate-400 absolute left-1/2 -translate-x-1/2">Rotation Angle (&theta;)</span>
+                            <span>360&deg;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col relative flex-shrink-0">
+                <div class="text-[11px] font-black text-slate-700 uppercase tracking-wider mb-6 ml-2">Reconstruction & Comparison</div>
+                
+                <div class="flex flex-row items-center justify-center gap-8 md:gap-20">
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="p-2 bg-slate-100 rounded-2xl border border-slate-200">
+                            <canvas id="phantomCanvas" width="256" height="256" class="w-32 md:w-40 h-auto bg-black rounded-xl" style="image-rendering: pixelated;"></canvas>
+                        </div>
+                        <span class="text-xs font-bold text-slate-600 uppercase tracking-widest">Original Image</span>
+                    </div>
+                    
+                    <div class="text-slate-300 hidden sm:block">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                    
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="p-2 bg-blue-50 rounded-2xl border border-blue-200 relative">
+                            <canvas id="reconCanvas" width="256" height="256" class="w-32 md:w-40 h-auto bg-black rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.15)]" style="image-rendering: pixelated;"></canvas>
+                        </div>
+                        <span class="text-xs font-bold text-blue-600 uppercase tracking-widest">Reconstructed (ART)</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>let state={'resolution':0x40,'maxAngle':0x168,'stepAngle':0x2,'numAngles':0xb4,'numBeams':0x28,'isScanning':![],'currentAngleIdx':0x0,'phantom':[],'sinogram':[],'reconstructed':[],'lambda':0.15};const gCanvas=document['getElementById']('gantryCanvas'),gCtx=gCanvas['getContext']('2d'),grCanvas=document['getElementById']('graphCanvas'),grCtx=grCanvas['getContext']('2d'),sCanvas=document['getElementById']('sinoCanvas'),sCtx=sCanvas['getContext']('2d'),pCanvas=document['getElementById']('phantomCanvas'),rCanvas=document['getElementById']('reconCanvas');document['getElementById']('sidebarToggle')['onclick']=()=>{document['getElementById']('sidebar')['classList']['toggle']('collapsed'),setTimeout(resizeCanvases,0x15e);};function resizeCanvases(){const a=gCanvas['parentElement'],b=Math['min'](a['clientWidth'],a['clientHeight']);b>0x0&&(gCanvas['width']=b,gCanvas['height']=b);const c=grCanvas['parentElement'];c['clientWidth']>0x0&&(grCanvas['width']=c['clientWidth'],grCanvas['height']=c['clientHeight']),drawAll(![]);}window['addEventListener']('resize',resizeCanvases);function initData(){state['numAngles']=Math['ceil'](state['maxAngle']/state['stepAngle']);const a=state['resolution'];state['phantom']=new Float32Array(a*a),state['reconstructed']=new Float32Array(a*a)['fill'](0.001),state['sinogram']=Array['from']({'length':state['numAngles']},()=>new Float32Array(state['numBeams'])['fill'](0x0)),state['currentAngleIdx']=0x0,state['isScanning']=![],sCanvas['height']=state['numBeams'],sCtx['fillStyle']='#020617',sCtx['fillRect'](0x0,0x0,sCanvas['width'],sCanvas['height']);const b=a/0x2;for(let c=0x0;c<a;c++){for(let d=0x0;d<a;d++){const e=(b-c)/(a/0x2),f=(d-b)/(a/0x2),g=f*f+e*e;if(g<=0.9){const h=e/1.1,k=f/1.1,l=k*k+h*h;if(l<0.92&&l>0.88)state['phantom'][c*a+d]=0x1;else{if(l<0.88)state['phantom'][c*a+d]=0.1;}if((k-0.3)**0x2+(h-0.3)**0x2<0.04)state['phantom'][c*a+d]=0.9;if((k+0.3)**0x2+(h-0.2)**0x2<0.08)state['phantom'][c*a+d]=0.4;}else state['phantom'][c*a+d]=0x0;}}updateUI(),requestAnimationFrame(()=>{resizeCanvases(),renderFullSinogram();}),document['getElementById']('sinoOverlay')['style']['left']='0%',toggleScan(![]);}document['getElementById']('imageUpload')['onchange']=a=>{const b=a['target']['files'][0x0];if(!b)return;const c=new FileReader();c['onload']=d=>{const f=new Image();f['onload']=()=>{const h=state['resolution'],k=document['createElement']('canvas');k['width']=h,k['height']=h;const l=k['getContext']('2d'),m=Math['min'](f['width'],f['height']);l['drawImage'](f,(f['width']-m)/0x2,(f['height']-m)/0x2,m,m,0x0,0x0,h,h);const n=l['getImageData'](0x0,0x0,h,h)['data'],o=h/0x2;state['phantom']=new Float32Array(h*h);for(let p=0x0;p<h;p++){for(let q=0x0;q<h;q++){const s=p*h+q,t=(o-p)/(h/0x2),u=(q-o)/(h/0x2);if(u*u+t*t<=0x1){const v=n[s*0x4],w=n[s*0x4+0x1],z=n[s*0x4+0x2];let A=(0.299*v+0.587*w+0.114*z)/0xff;if(A<0.15)A=0x0;else A=Math['pow']((A-0.15)/0.85,1.2);state['phantom'][s]=A;}else state['phantom'][s]=0x0;}}state['reconstructed']['fill'](0.001),state['sinogram']=Array['from']({'length':state['numAngles']},()=>new Float32Array(state['numBeams'])['fill'](0x0)),state['currentAngleIdx']=0x0,sCtx['fillStyle']='#020617',sCtx['fillRect'](0x0,0x0,sCanvas['width'],sCanvas['height']),document['getElementById']('sinoOverlay')['style']['left']='0%',drawAll();},f['src']=d['target']['result'];},c['readAsDataURL'](b);},document['getElementById']('downloadBtn')['onclick']=()=>{let a='data:text/csv;charset=utf-8,Angle/Channel,'+Array['from']({'length':state['numBeams']},(c,d)=>'CH'['concat'](d+0x1))['join'](',')+'\x0a';state['sinogram']['forEach']((c,d)=>{const e=(d*state['stepAngle'])['toFixed'](0x1);a+=''['concat'](e,',')+c['join'](',')+'\x0a';});const b=document['createElement']('a');b['setAttribute']('href',encodeURI(a)),b['setAttribute']('download','ct_sinogram_data.csv'),document['body']['appendChild'](b),b['click'](),document['body']['removeChild'](b);};function toggleScan(a){state['isScanning']=a!==undefined?a:!state['isScanning'];const b=document['getElementById']('scanBtn');state['isScanning']?(b['className']='w-full\x20py-3.5\x20rounded-2xl\x20font-black\x20text-[13px]\x20flex\x20items-center\x20justify-center\x20gap-2\x20shadow-md\x20transition-all\x20active:scale-95\x20bg-rose-500\x20text-white\x20hover:bg-rose-600',document['getElementById']('btnText')['innerText']='스캔\x20중지',performScanStep()):(b['className']='w-full\x20py-3.5\x20rounded-2xl\x20font-black\x20text-[13px]\x20flex\x20items-center\x20justify-center\x20gap-2\x20shadow-md\x20transition-all\x20active:scale-95\x20bg-blue-600\x20text-white\x20hover:bg-blue-700',document['getElementById']('btnText')['innerText']='스캔\x20시작');}function performScanStep(){if(!state['isScanning'])return;if(state['currentAngleIdx']>=state['numAngles']){toggleScan(![]);return;}const a=state['currentAngleIdx'],b=state['resolution'],c=a*state['stepAngle'],d=c*Math['PI']/0xb4,e=Math['cos'](d),f=Math['sin'](d),g=Array['from']({'length':state['numBeams']},(h,j)=>-0.9+1.8*j/(state['numBeams']-0x1));g['forEach']((h,i)=>{let j=0x0,k=[];for(let o=-0x1;o<=0x1;o+=0.02){const p=h*e-o*f,q=h*f+o*e,r=Math['floor']((p+0x1)*(b/0x2)),t=Math['floor']((0x1-q)*(b/0x2));t>=0x0&&t<b&&r>=0x0&&r<b&&(j+=state['phantom'][t*b+r],k['push'](t*b+r));}j=k['length']>0x0?j/k['length']*2.5:0x0,state['sinogram'][a][i]=j;let l=0x0;k['forEach'](u=>l+=state['reconstructed'][u]),l=k['length']>0x0?l/k['length']:0x0;const m=j-l;k['forEach'](u=>{state['reconstructed'][u]+=m*state['lambda'];if(state['reconstructed'][u]<0x0)state['reconstructed'][u]=0x0;});const n=Math['min'](0xff,j*0xc8);sCtx['fillStyle']='rgb('['concat'](n,',\x20')['concat'](n,',\x20')['concat'](n,')'),sCtx['fillRect'](c,i,state['stepAngle'],0x1);}),document['getElementById']('sinoOverlay')['style']['left']=''['concat'](c/0x168*0x64,'%'),document['getElementById']('label-curr-angle')['innerText']=c,state['currentAngleIdx']+=0x1,drawAll(![]),requestAnimationFrame(performScanStep);}function drawAll(a=!![]){renderGantry(),renderGraph();if(a)renderFullSinogram();drawMatrix(pCanvas,state['phantom'],state['resolution']),drawMatrix(rCanvas,state['reconstructed'],state['resolution']);}function drawMatrix(a,b,c){const d=a['getContext']('2d'),e=a['width']/c;d['fillStyle']='#000',d['fillRect'](0x0,0x0,a['width'],a['height']);for(let f=0x0;f<c;f++){for(let g=0x0;g<c;g++){const h=Math['min'](0xff,b[f*c+g]*0xff);h>0x1&&(d['fillStyle']='rgb('['concat'](h,',\x20')['concat'](h,',\x20')['concat'](h,')'),d['fillRect'](g*e,f*e,e+0.5,e+0.5));}}}function renderGraph(){const a=grCanvas['width'],b=grCanvas['height'];if(a===0x0||b===0x0)return;grCtx['clearRect'](0x0,0x0,a,b);const c=0x23,d=0x19,e=0xa,f=a-c*0x2,g=b-d-e;grCtx['strokeStyle']='#f1f5f9',grCtx['lineWidth']=0x1,grCtx['beginPath']();for(let o=0x1;o<0x4;o++){const p=e+g*(o/0x4);grCtx['moveTo'](c,p),grCtx['lineTo'](a-c,p);}grCtx['stroke'](),grCtx['fillStyle']='#64748b',grCtx['font']='600\x2010px\x20Inter',grCtx['textAlign']='center',grCtx['textBaseline']='top';const j=[0x1,0x20,0x40,0x60,0x80];j['forEach'](q=>{const r=c+(q-0x1)/0x7f*f;grCtx['fillText']('CH\x20'['concat'](q),r,e+g+0x8);}),grCtx['save'](),grCtx['translate'](0xc,e+g/0x2),grCtx['rotate'](-Math['PI']/0x2),grCtx['textAlign']='center',grCtx['textBaseline']='bottom',grCtx['fillText']('신호\x20강도\x20(Signal)',0x0,0x0),grCtx['restore']();let k=state['currentAngleIdx']>0x0?state['currentAngleIdx']-0x1:0x0,l=state['sinogram'][k];if(!l)return;const m=0x80,n=Math['max'](1.5,f/m*1.5);for(let q=0x0;q<state['numBeams'];q++){let r=l[q],s=Math['round'](q/(state['numBeams']-0x1)*0x7f),t=c+s/0x7f*f,u=r*(g/0x3),v=e+g-u;v=Math['max'](e,Math['min'](v,e+g)),grCtx['fillStyle']='rgba(59,\x20130,\x20246,\x200.3)',grCtx['fillRect'](t-n/0x2,v,n,e+g-v),grCtx['fillStyle']='#2563eb',grCtx['beginPath'](),grCtx['arc'](t,v,n/0x2+0.8,0x0,Math['PI']*0x2),grCtx['fill']();}}function renderFullSinogram(){sCtx['fillStyle']='#020617',sCtx['fillRect'](0x0,0x0,sCanvas['width'],sCanvas['height']);for(let c=0x0;c<state['currentAngleIdx'];c++){const d=c*state['stepAngle'];for(let e=0x0;e<state['numBeams'];e++){const f=Math['min'](0xff,state['sinogram'][c][e]*0xc8);sCtx['fillStyle']='rgb('['concat'](f,',\x20')['concat'](f,',\x20')['concat'](f,')'),sCtx['fillRect'](d,e,state['stepAngle'],0x1);}}}function renderGantry(){const a=gCanvas['width'];if(a===0x0)return;const b=state['resolution'],c=a/0x2,e=a/0x2,f=a/3.2;gCtx['clearRect'](0x0,0x0,a,a);const g=a*0.45/b,h=(a-g*b)/0x2;for(let r=0x0;r<b;r++){for(let s=0x0;s<b;s++){const t=state['phantom'][r*b+s];t>0.05&&(gCtx['fillStyle']='rgba(15,\x2023,\x2042,\x20'['concat'](t,')'),gCtx['fillRect'](h+s*g,h+r*g,g+0.5,g+0.5));}}gCtx['strokeStyle']='rgba(203,\x20213,\x20225,\x200.5)',gCtx['lineWidth']=0x1,gCtx['setLineDash']([0x5,0x5]),gCtx['beginPath'](),gCtx['arc'](c,e,f*0x1,0x0,Math['PI']*0x2),gCtx['stroke'](),gCtx['setLineDash']([]);const k=f*1.35;gCtx['strokeStyle']='#e2e8f0',gCtx['lineWidth']=a*0.04,gCtx['beginPath'](),gCtx['arc'](c,e,k,0x0,Math['PI']*0x2),gCtx['stroke']();const l=(state['currentAngleIdx']>0x0?state['currentAngleIdx']-0x1:0x0)*state['stepAngle'],m=l*Math['PI']/0xb4,n=Array['from']({'length':state['numBeams']},(u,v)=>-0.9+1.8*v/(state['numBeams']-0x1));gCtx['save'](),gCtx['translate'](c,e),gCtx['rotate'](m);if(state['isScanning']){const u=performance['now'](),v=-(u/0xf);gCtx['lineWidth']=Math['max'](1.5,a*0.005),n['forEach'](w=>{const x=w*f,y=Math['sqrt'](k*k-x*x),z=-y,A=y;gCtx['strokeStyle']='rgba(14,\x20165,\x20233,\x200.15)',gCtx['setLineDash']([]),gCtx['beginPath'](),gCtx['moveTo'](x,z),gCtx['lineTo'](x,A),gCtx['stroke'](),gCtx['strokeStyle']='#22d3ee',gCtx['shadowBlur']=0x6,gCtx['shadowColor']='#06b6d4',gCtx['setLineDash']([a*0.06,a*0.04]),gCtx['lineDashOffset']=v,gCtx['beginPath'](),gCtx['moveTo'](x,z),gCtx['lineTo'](x,A),gCtx['stroke'](),gCtx['shadowBlur']=0x0;});}const o=Math['asin'](0.9/1.35)+0.1;gCtx['strokeStyle']='#ef4444',gCtx['lineWidth']=a*0.04,gCtx['lineCap']='round',gCtx['shadowBlur']=0xa,gCtx['shadowColor']='rgba(239,\x2068,\x2068,\x200.4)',gCtx['beginPath'](),gCtx['arc'](0x0,0x0,k,-Math['PI']/0x2-o,-Math['PI']/0x2+o),gCtx['stroke'](),gCtx['strokeStyle']='#991b1b',gCtx['lineWidth']=a*0.01,gCtx['shadowBlur']=0x0,gCtx['beginPath'](),gCtx['arc'](0x0,0x0,k,-Math['PI']/0x2-o*0.8,-Math['PI']/0x2+o*0.8),gCtx['stroke'](),gCtx['strokeStyle']='#0ea5e9',gCtx['lineWidth']=a*0.04,gCtx['lineCap']='round',gCtx['shadowBlur']=0xa,gCtx['shadowColor']='rgba(14,\x20165,\x20233,\x200.4)',gCtx['beginPath'](),gCtx['arc'](0x0,0x0,k,Math['PI']/0x2-o,Math['PI']/0x2+o),gCtx['stroke'](),gCtx['strokeStyle']='#bae6fd',gCtx['lineWidth']=a*0.005,gCtx['shadowBlur']=0x0;for(let w=0x0;w<=state['numBeams'];w++){const x=-0.9+1.8*w/state['numBeams'],y=Math['asin'](x/1.35)+Math['PI']/0x2,z=k-a*0.015,A=k+a*0.015;gCtx['beginPath'](),gCtx['moveTo'](z*Math['cos'](y),z*Math['sin'](y)),gCtx['lineTo'](A*Math['cos'](y),A*Math['sin'](y)),gCtx['stroke']();}gCtx['fillStyle']='#64748b',gCtx['font']='900\x20'['concat'](Math['max'](0xa,a*0.022),'px\x20Inter'),gCtx['textAlign']='center',gCtx['textBaseline']='middle';const p=Math['PI']/0x2-o-0.1;gCtx['save'](),gCtx['translate']((k+a*0.06)*Math['cos'](p),(k+a*0.06)*Math['sin'](p)),gCtx['rotate'](p+Math['PI']/0x2),gCtx['fillText']('CH\x201',0x0,0x0),gCtx['restore']();const q=Math['PI']/0x2+o+0.1;gCtx['save'](),gCtx['translate']((k+a*0.06)*Math['cos'](q),(k+a*0.06)*Math['sin'](q)),gCtx['rotate'](q-Math['PI']/0x2),gCtx['fillText']('CH\x20128',0x0,0x0),gCtx['restore'](),gCtx['restore']();}function updateUI(){document['getElementById']('val-res')['innerText']=''['concat'](state['resolution'],'x')['concat'](state['resolution']),document['getElementById']('val-beams')['innerText']=''['concat'](state['numBeams'],'\x20Ch'),document['getElementById']('val-steps')['innerText']=''['concat'](state['stepAngle'],'°'),document['getElementById']('val-max-angle')['innerText']=''['concat'](state['maxAngle'],'°');}document['getElementById']('resInput')['oninput']=a=>{state['resolution']=parseInt(a['target']['value']),initData();},document['getElementById']('beamsInput')['oninput']=a=>{state['numBeams']=parseInt(a['target']['value']),initData();},document['getElementById']('stepAngleInput')['oninput']=a=>{state['stepAngle']=parseInt(a['target']['value']),initData();},document['getElementById']('maxAngleInput')['oninput']=a=>{state['maxAngle']=parseInt(a['target']['value']),initData();},document['getElementById']('scanBtn')['onclick']=()=>toggleScan(),document['getElementById']('resetBtn')['onclick']=()=>initData(),window['onload']=initData;</script>
+</body>
+</html>

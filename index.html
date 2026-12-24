@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  과학뽕 LAB — 메인 페이지
+  Copyright (c) 2026 현석T · SPDX-License-Identifier: MIT
+  앱 목록은 catalog.js 에서 읽어 자동으로 그립니다. 이 파일은 고칠 필요가 없습니다.
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>과학뽕 LAB · 현석T의 과학 실험실</title>
+  <meta name="description" content="과학 수업에 바로 쓰는 인터랙티브 실험실. 역학·상대성, 의료영상, 복잡계, 인공지능 시뮬레이터를 브라우저에서 바로 실행하세요.">
+  <meta name="gp-page" content="home">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="과학뽕 LAB">
+  <meta property="og:title" content="과학뽕 LAB · 현석T의 과학 실험실">
+  <meta property="og:description" content="과학 수업에 바로 쓰는 인터랙티브 실험실">
+  <meta property="og:url" content="https://tragowl.github.io/SciRush/">
+  <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/brand/logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script src="catalog.js"></script>
+  <script src="assets/site.js"></script>
+</head>
+<body>
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-logo" src="assets/brand/logo-mark.svg" alt="과학뽕 LAB 로고">
+      <div>
+        <h1>과학뽕<span class="lab">LAB</span></h1>
+        <p class="tag">과학 수업에 바로 쓰는 인터랙티브 실험실</p>
+        <p class="by">만든이 <b>현석T</b> · 설치 없이 브라우저에서 바로 실행 · <span id="appCount">여러</span>개의 실험 앱</p>
+        <div class="cta">
+          <a class="btn btn-pri" id="ytBtn" href="https://www.youtube.com/@%EA%B3%BC%ED%95%99%EB%BD%95" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8z" fill="#0E1525"/><path d="M10 15.1V8.9l5.2 3.1z" fill="#FFC531"/></svg>
+            유튜브 과학뽕 채널
+          </a>
+          <a class="btn btn-ghost" href="#list">실험 앱 둘러보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="wrap">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="실험 앱 검색 (예: 상대성, CT, 뉴런, 강화학습)" autocomplete="off">
+      </label>
+      <div class="filters" id="filters"></div>
+    </div>
+  </div>
+
+  <main class="list wrap" id="list">
+    <noscript><p class="empty"><b>JavaScript를 켜 주세요</b>앱 목록을 보려면 브라우저의 JavaScript가 필요합니다.</p></noscript>
+  </main>
+
+  <script src="assets/home.js"></script>
+</body>
+</html>

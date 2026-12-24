@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!--
+  취향 분석 알고리즘 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>취향 분석 알고리즘 | 과학뽕 LAB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+    <style>
+        .matrix-grid {
+            display: grid;
+            gap: 2px;
+            background-color: #e5e7eb;
+            padding: 2px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .cell {
+            background-color: white;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            min-width: 60px;
+        }
+        .header-cell {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .step-content {
+            display: none;
+        }
+        .step-content.active {
+            display: block;
+        }
+        .nav-dot.active {
+            background-color: #2563eb;
+            transform: scale(1.2);
+        }
+        
+        .logic-btn {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+        .logic-btn.active {
+            background-color: white;
+            color: #059669;
+            border-color: #059669;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transform: translateY(-1px);
+        }
+        .logic-btn:not(.active) {
+            color: #94a3b8;
+        }
+        .logic-btn:not(.active):hover {
+            color: #64748b;
+            background-color: rgba(255,255,255,0.5);
+        }
+    </style>
+
+    
+    <meta name="gp-app" content="preference">
+    <meta name="description" content="벡터 간 코사인 유사도와 거리를 기반으로 추천 시스템이 개인별 취향을 추론하는 원리를 관찰합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="취향 분석 알고리즘 | 과학뽕 LAB">
+    <meta property="og:description" content="벡터 간 코사인 유사도와 거리를 기반으로 추천 시스템이 개인별 취향을 추론하는 원리를 관찰합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/preference/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <header class="mb-10 text-center">
+            <div class="flex justify-center items-center space-x-4 mt-6">
+                <button onclick="showStep(1)" id="dot-1" class="nav-dot w-3 h-3 rounded-full bg-slate-300 transition-all"></button>
+                <div class="w-12 h-0.5 bg-slate-200"></div>
+                <button onclick="showStep(2)" id="dot-2" class="nav-dot w-3 h-3 rounded-full bg-slate-300 transition-all"></button>
+                <div class="w-12 h-0.5 bg-slate-200"></div>
+                <button onclick="showStep(3)" id="dot-3" class="nav-dot w-3 h-3 rounded-full bg-slate-300 transition-all"></button>
+            </div>
+            <div class="flex justify-center space-x-12 mt-2 text-xs font-bold text-slate-400">
+                <span>STEP 1. 데이터 입력</span>
+                <span>STEP 2. 유사도 분석</span>
+                <span>STEP 3. 결과 리포트</span>
+            </div>
+        </header>
+
+        
+        <div id="logic-selector-container" class="hidden mb-6 flex justify-center">
+            <div class="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-full max-w-md shadow-inner">
+                <button id="logic-basic" onclick="setLogic('basic')" class="logic-btn flex-1 py-3 rounded-xl text-sm font-black transition-all active">
+                    기본 코사인
+                </button>
+                <button id="logic-adjusted" onclick="setLogic('adjusted')" class="logic-btn flex-1 py-3 rounded-xl text-sm font-black transition-all">
+                    조정된 코사인
+                </button>
+            </div>
+        </div>
+
+        
+        <section id="step-1" class="step-content active bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-blue-600">Step 1. 데이터 행렬 구성</h2>
+                    <p class="text-slate-500 text-sm">학생들의 장르별 선호도(1~5점)를 입력하세요.</p>
+                </div>
+                <button onclick="addStudent()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition shadow-md">
+                    + 학생 추가
+                </button>
+            </div>
+            
+            <div id="matrix-m-container" class="overflow-x-auto pb-4"></div>
+            
+            <div class="mt-8 flex justify-end">
+                <button onclick="showStep(2)" class="bg-slate-800 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-900 transition flex items-center shadow-lg">
+                    데이터 분석 시작 <span class="ml-2">→</span>
+                </button>
+            </div>
+        </section>
+
+        
+        <section id="step-2" class="step-content bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col mb-8">
+                <h2 class="text-2xl font-bold text-emerald-600 mb-1">Step 2. 기하학적 유사도 분석</h2>
+                <p class="text-slate-500 text-sm">상단에서 로직을 선택하고 셀을 클릭하여 벡터의 관계를 분석해 보세요.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-3">
+                    <div id="heatmap-container" class="overflow-x-auto pb-4"></div>
+                </div>
+                
+                <div class="lg:col-span-2 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm min-h-[400px]">
+                    <div id="similarity-info" class="h-full flex flex-col">
+                        <div class="flex-1 flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                            </svg>
+                            <p>유사도 행렬의 셀을 클릭하면<br>기하학적 비교 차트가 생성됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between">
+                <button onclick="showStep(1)" class="text-slate-500 font-bold hover:text-slate-700 transition">← 데이터 수정</button>
+                <button onclick="showStep(3)" class="bg-slate-800 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-900 transition shadow-lg">추천 결과 확인 →</button>
+            </div>
+        </section>
+
+        
+        <section id="step-3" class="step-content bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-purple-600 mb-2">Step 3. 취향 기반 그룹 리포트</h2>
+                    <p class="text-slate-500 text-sm">각 학생과 가장 유사한 취향 벡터를 가진 대상을 보여줍니다.</p>
+                </div>
+                <div class="mt-4 md:mt-0 px-4 py-2 bg-purple-50 rounded-xl border border-purple-100">
+                    <p class="text-[10px] font-bold text-purple-400 uppercase tracking-widest">적용 중인 알고리즘</p>
+                    <p id="active-logic-name" class="text-sm font-black text-purple-700">기본 코사인 유사도</p>
+                </div>
+            </div>
+            
+            <div id="recommendation-result" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <div class="mt-12 p-8 bg-slate-50 rounded-3xl border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center">
+                    <span class="w-1.5 h-6 bg-purple-500 mr-3 rounded-full"></span>
+                    수학적 탐구: 로직에 따른 결과의 변화
+                </h3>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-bold text-slate-700 mb-2 text-sm">💡 관찰 포인트</h4>
+                        <ul class="text-xs text-slate-500 space-y-2 list-disc pl-4">
+                            <li>'기본 코사인'에서는 모든 점수가 낮은 학생도 비율만 맞으면 누군가와 매칭될 수 있습니다.</li>
+                            <li>'조정된 코사인'으로 바꾸면 변별력 없는 데이터(모두 1점 등)는 매칭에서 제외될 확률이 높습니다.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-700 mb-2 text-sm">🧐 토론 주제</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">추천 시스템의 '신뢰성'을 높이기 위해 수학적으로 데이터를 어떻게 가공하는 것이 옳을까요? 평균을 빼는 것만으로 충분할까요?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-start">
+                <button onclick="showStep(2)" class="text-slate-500 font-bold hover:text-slate-700 transition flex items-center">
+                    ← 분석 화면으로 돌아가기
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>let students=['민수','서윤','지호','하은','준영'];const genres=['SF','멜로','공포','애니','액션'];let matrixM=[[0x5,0x2,0x1,0x4,0x3],[0x1,0x5,0x2,0x3,0x4],[0x4,0x1,0x5,0x2,0x1],[0x2,0x4,0x1,0x5,0x5],[0x5,0x1,0x2,0x3,0x2]],currentStep=0x1,selectedLogic='basic',radarChart=null;function showStep(a){document['querySelectorAll']('.step-content')['forEach'](c=>c['classList']['remove']('active')),document['querySelectorAll']('.nav-dot')['forEach'](c=>c['classList']['remove']('active'));const b=document['getElementById']('logic-selector-container');a===0x2||a===0x3?b['classList']['remove']('hidden'):b['classList']['add']('hidden'),document['getElementById']('step-'['concat'](a))['classList']['add']('active'),document['getElementById']('dot-'['concat'](a))['classList']['add']('active'),currentStep=a,calculateAndRender();}function setLogic(a){selectedLogic=a,document['querySelectorAll']('.logic-btn')['forEach'](c=>c['classList']['remove']('active')),document['getElementById']('logic-'['concat'](a))['classList']['add']('active');const b=document['getElementById']('active-logic-name');b&&(b['innerText']=a==='basic'?'기본\x20코사인\x20유사도':'조정된\x20코사인\x20유사도'),calculateAndRender();}function addStudent(){const a=prompt('학생\x20이름을\x20입력하세요:','학생\x20'['concat'](students['length']+0x1));a&&(students['push'](a),matrixM['push'](genres['map'](()=>0x3)),renderMatrixM());}function removeStudent(a){if(students['length']<=0x2)return;students['splice'](a,0x1),matrixM['splice'](a,0x1),renderMatrixM();}function renderMatrixM(){const a=document['getElementById']('matrix-m-container');let b='<div\x20class=\x22matrix-grid\x22\x20style=\x22grid-template-columns:\x20100px\x20repeat('['concat'](genres['length'],',\x201fr)\x2060px;\x22>');b+='<div\x20class=\x22cell\x20header-cell\x20italic\x20text-blue-500\x22>M\x20(Raw)</div>',genres['forEach'](c=>b+='<div\x20class=\x22cell\x20header-cell\x22>'['concat'](c,'</div>')),b+='<div\x20class=\x22cell\x20header-cell\x22>삭제</div>',matrixM['forEach']((c,d)=>{b+='<div\x20class=\x22cell\x20header-cell\x20text-sm\x22>'['concat'](students[d],'</div>'),c['forEach']((e,f)=>{b+='<div\x20class=\x22cell\x20border\x20border-slate-100\x22\x20contenteditable=\x22true\x22\x20onblur=\x22updateValue('['concat'](d,',')['concat'](f,',this.innerText)\x22>')['concat'](e,'</div>');}),b+='<div\x20class=\x22cell\x22><button\x20onclick=\x22removeStudent('['concat'](d,')\x22\x20class=\x22text-red-400\x20hover:text-red-600\x20text-xl\x22>×</button></div>');}),b+='</div>',a['innerHTML']=b;}function updateValue(a,b,c){const d=parseInt(c);if(!isNaN(d)&&d>=0x1&&d<=0x5)matrixM[a][b]=d;}function getCosineSim(a,b){let c=0x0,d=0x0,e=0x0;for(let f=0x0;f<a['length'];f++){c+=a[f]*b[f],d+=a[f]*a[f],e+=b[f]*b[f];}return d===0x0||e===0x0?0x0:c/(Math['sqrt'](d)*Math['sqrt'](e));}function getAdjustedSim(a,b){const c=a['reduce']((g,h)=>g+h,0x0)/a['length'],d=b['reduce']((g,h)=>g+h,0x0)/b['length'],e=a['map'](g=>g-c),f=b['map'](g=>g-d);return getCosineSim(e,f);}function calculateAndRender(){const a=students['length'];let b=Array['from']({'length':a},()=>Array(a)['fill'](0x0));for(let c=0x0;c<a;c++){for(let d=0x0;d<a;d++){b[c][d]=selectedLogic==='basic'?getCosineSim(matrixM[c],matrixM[d]):getAdjustedSim(matrixM[c],matrixM[d]);}}if(currentStep===0x2)renderHeatmap(b);if(currentStep===0x3)renderRecommendations(b);}function renderHeatmap(a){const b=document['getElementById']('heatmap-container'),c=students['length'];let d='<div\x20class=\x22matrix-grid\x22\x20style=\x22grid-template-columns:\x2080px\x20repeat('['concat'](c,',\x201fr);\x22>');d+='<div\x20class=\x22cell\x20header-cell\x20italic\x20text-emerald-600\x22>Sim\x20Map</div>',students['forEach'](e=>d+='<div\x20class=\x22cell\x20header-cell\x20text-[10px]\x20break-all\x20px-1\x22>'['concat'](e,'</div>')),a['forEach']((e,f)=>{d+='<div\x20class=\x22cell\x20header-cell\x20text-[10px]\x20px-1\x22>'['concat'](students[f],'</div>'),e['forEach']((g,h)=>{const k=f===h?0x1:g['toFixed'](0x2),l=f===h?'#10b981':g>=0.5?'#6ee7b7':g>=0.1?'#d1fae5':'#f8fafc',m=f===h||g>0.6?'white':'slate-800';d+='<div\x20class=\x22cell\x20cursor-pointer\x20hover:ring-2\x20ring-emerald-400\x20z-10\x20transition-all\x20font-mono\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20style=\x22background-color:\x20'['concat'](l,';\x20color:\x20')['concat'](m,';\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onclick=\x22showVisualDetail(')['concat'](f,',\x20')['concat'](h,',\x20')['concat'](g,')\x22>')['concat'](k,'</div>');});}),d+='</div>',b['innerHTML']=d;}function showVisualDetail(a,b,c){const d=document['getElementById']('similarity-info'),e=matrixM[a],f=matrixM[b];let g=[...e],h=[...f],k=0x5,l=0x0;if(selectedLogic==='adjusted'){const n=e['reduce']((p,q)=>p+q,0x0)/e['length'],o=f['reduce']((p,q)=>p+q,0x0)/f['length'];g=e['map'](p=>p-n),h=f['map'](p=>p-o),k=0x4,l=-0x4;}d['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22mb-4\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p\x20class=\x22text-[10px]\x20font-bold\x20text-slate-400\x20uppercase\x20tracking-widest\x20mb-1\x22>취향\x20벡터\x20비교</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<h4\x20class=\x22text-lg\x20font-black\x20text-slate-800\x22>'['concat'](students[a],'\x20vs\x20')['concat'](students[b],'</h4>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22mt-2\x20text-3xl\x20font-black\x20text-emerald-600\x22>')['concat']((c*0x64)['toFixed'](0x1),'%\x20<span\x20class=\x22text-xs\x20font-medium\x20text-slate-400\x22>일치</span></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex-1\x20bg-white\x20rounded-xl\x20p-2\x20border\x20border-slate-100\x20shadow-inner\x20min-h-[250px]\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<canvas\x20id=\x22radarChart\x22></canvas>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22mt-4\x20flex\x20gap-4\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22text-[9px]\x20font-bold\x20text-blue-500\x22><span\x20class=\x22inline-block\x20w-2\x20h-2\x20bg-blue-500\x20rounded-full\x20mr-1\x22></span>')['concat'](students[a],'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22text-[9px]\x20font-bold\x20text-emerald-500\x22><span\x20class=\x22inline-block\x20w-2\x20h-2\x20bg-emerald-500\x20rounded-full\x20mr-1\x22></span>')['concat'](students[b],'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20');if(radarChart)radarChart['destroy']();const m=document['getElementById']('radarChart')['getContext']('2d');radarChart=new Chart(m,{'type':'radar','data':{'labels':genres,'datasets':[{'label':students[a],'data':g,'backgroundColor':'rgba(59,\x20130,\x20246,\x200.2)','borderColor':'rgba(59,\x20130,\x20246,\x201)','borderWidth':0x2,'pointRadius':0x2},{'label':students[b],'data':h,'backgroundColor':'rgba(16,\x20185,\x20129,\x200.2)','borderColor':'rgba(16,\x20185,\x20129,\x201)','borderWidth':0x2,'pointRadius':0x2}]},'options':{'responsive':!![],'maintainAspectRatio':![],'scales':{'r':{'min':l,'max':k,'ticks':{'display':![]},'grid':{'color':'#f1f5f9'},'pointLabels':{'font':{'size':0x9,'weight':'bold'}}}},'plugins':{'legend':{'display':![]}}}});}function renderRecommendations(a){const b=document['getElementById']('recommendation-result');b['innerHTML']='',students['forEach']((c,d)=>{let e=-1.1,f=-0x1;for(let h=0x0;h<students['length'];h++){d!==h&&a[d][h]>e&&(e=a[d][h],f=h);}const g=document['createElement']('div');g['className']='bg-white\x20p-6\x20rounded-2xl\x20border\x20border-slate-100\x20shadow-sm\x20flex\x20flex-col\x20hover:shadow-md\x20transition-all\x20relative\x20overflow-hidden',f!==-0x1&&e>0.01?g['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20items-center\x20justify-between\x20mb-4\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22w-10\x20h-10\x20bg-purple-600\x20text-white\x20rounded-lg\x20flex\x20items-center\x20justify-center\x20font-black\x22>'['concat'](c[0x0],'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22text-right\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p\x20class=\x22text-[10px]\x20text-slate-400\x20font-bold\x20uppercase\x22>취향\x20유사도</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p\x20class=\x22text-xl\x20font-black\x20text-purple-600\x22>')['concat']((e*0x64)['toFixed'](0x1),'%</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p\x20class=\x22text-xs\x20text-slate-500\x20mb-1\x20font-medium\x22>')['concat'](c,'님과\x20가장\x20비슷한\x20취향:</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<h4\x20class=\x22text-lg\x20font-black\x20text-slate-800\x20mb-4\x22>')['concat'](students[f],'</h4>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22mt-auto\x20pt-4\x20border-t\x20border-slate-50\x20flex\x20items-center\x20text-[10px]\x20font-bold\x20text-slate-400\x20italic\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20*\x20')['concat'](selectedLogic==='basic'?'방향성\x20일치\x20기반':'평균\x20편차\x20분석\x20기반','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'):(g['classList']['add']('opacity-50','bg-slate-50'),g['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<p\x20class=\x22text-xs\x20text-slate-400\x20m-auto\x20text-center\x20font-bold\x22>매칭되는\x20취향\x20벡터가<br>존재하지\x20않습니다.</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'),b['appendChild'](g);});}window['onload']=()=>{renderMatrixM(),showStep(0x1);};</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<!--
+  동시성과 시공간 상대성 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동시성과 시공간 상대성 | 과학뽕 LAB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@300;400;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0b0f19;
+            color: white;
+            user-select: none;
+            overflow-x: hidden;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        h1, h2, h3, .title-font, button {
+            font-family: 'Jua', sans-serif;
+        }
+        .mono-font { font-family: 'Roboto Mono', monospace; }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 1480px;
+            height: 100%;
+            max-height: 860px;
+            aspect-ratio: 16 / 9;
+            background-color: #020617;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        /* Modals and Overlays */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .btn-toggle {
+            transition: all 0.2s;
+        }
+        .btn-toggle:not(.active-view) {
+            opacity: 0.5;
+            filter: grayscale(0.8);
+            transform: scale(0.95);
+        }
+        .active-view {
+            box-shadow: 0 0 15px currentColor;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+
+        .phase-tab {
+            transition: all 0.25s ease;
+        }
+        .phase-tab.active-phase {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+            border-color: #60a5fa;
+        }
+
+        /* ===== 녹화 모드 ===== */
+        body.recording-mode {
+            overflow: hidden;
+            background: #020617;
+        }
+        body.recording-mode #app-container {
+            width: 100vw !important;
+            height: calc(100vh - var(--gp-bar-h, 0px)) !important;
+            max-width: none !important;
+            max-height: none !important;
+            aspect-ratio: auto !important;
+            margin: 0 !important;
+            border-width: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        #btn-record-mode {
+            white-space: nowrap;
+        }
+    </style>
+
+    
+    <meta name="gp-app" content="relativity">
+    <meta name="description" content="동시성의 상대성 실험과 민코프스키 도표, 4차원 블록 유니버스 시공간 모델을 시각적으로 탐구합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="동시성과 시공간 상대성 | 과학뽕 LAB">
+    <meta property="og:description" content="동시성의 상대성 실험과 민코프스키 도표, 4차원 블록 유니버스 시공간 모델을 시각적으로 탐구합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/relativity/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+
+<div class="video-container border-4 border-slate-700" id="app-container">
+    
+    
+    <header class="top-0 left-0 w-full p-3 bg-slate-900/90 border-b border-slate-800 z-20 flex justify-between items-center px-6">
+        <div class="flex items-center gap-4">
+            
+            <div class="flex gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                <button id="tab-phase1" class="phase-tab active-phase px-4 py-2 rounded-lg title-font text-lg border border-transparent">
+                    Phase 1: 동시성의 상대성 (30km 우주선)
+                </button>
+                <button id="tab-phase2" class="phase-tab px-4 py-2 bg-slate-800 text-slate-400 hover:text-white rounded-lg title-font text-lg border border-slate-700">
+                    Phase 2: 과거·현재·미래 & 블록 유니버스 ✨
+                </button>
+            </div>
+        </div>
+
+        
+        <div class="flex items-center gap-3">
+            <div id="status-badge" class="bg-blue-600 text-white px-4 py-1.5 rounded-xl text-lg title-font shadow-lg border border-blue-400">
+                파랑이 관점 (외부 관성계)
+            </div>
+            <button id="btn-record-mode" type="button"
+                class="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-xl title-font text-lg border border-pink-400 shadow-lg">
+                🎥 녹화 모드
+            </button>
+        </div>
+    </header>
+
+    
+    
+    
+    <div id="phase1-container" class="flex-1 relative w-full h-full flex flex-col overflow-hidden">
+        <div class="flex-1 relative w-full h-full">
+            <canvas id="simCanvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+            
+            
+            <div id="event-overlay-a" class="absolute hidden flex-col items-center justify-center z-10 pointer-events-none transform -translate-x-1/2 -translate-y-1/2">
+                <div class="text-red-500 text-6xl drop-shadow-[0_0_10px_rgba(239,68,68,1)] title-font">💥</div>
+                <div class="bg-red-600/90 text-white px-3 py-1 rounded-full title-font text-lg mt-1 border border-red-300">A 피격</div>
+            </div>
+            <div id="event-overlay-b" class="absolute hidden flex-col items-center justify-center z-10 pointer-events-none transform -translate-x-1/2 -translate-y-1/2">
+                <div class="text-blue-500 text-6xl drop-shadow-[0_0_10px_rgba(59,130,246,1)] title-font">💥</div>
+                <div class="bg-blue-600/90 text-white px-3 py-1 rounded-full title-font text-lg mt-1 border border-blue-300">B 피격</div>
+            </div>
+            <div id="event-overlay-center" class="absolute hidden flex-col items-center justify-center z-10 pointer-events-none transform -translate-x-1/2 -translate-y-1/2">
+                <div class="text-yellow-400 text-5xl drop-shadow-[0_0_10px_rgba(250,204,21,1)] title-font">❗</div>
+                <div class="bg-yellow-500/90 text-black px-3 py-1 rounded-full title-font text-lg mt-1 border border-yellow-200">죽음 인지</div>
+            </div>
+        </div>
+
+        
+        <div class="bg-slate-900 border-t border-slate-700 p-4 z-20 flex justify-between items-center gap-4 shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
+            <div class="flex gap-3 bg-slate-800 p-2 rounded-2xl border border-slate-600">
+                <button id="btn-view-red" class="btn-toggle px-4 py-3 bg-red-600 text-white rounded-xl title-font text-2xl border-2 border-red-400">
+                    🔴 빨강이 관점
+                </button>
+                <button id="btn-view-blue" class="btn-toggle active-view px-4 py-3 bg-blue-600 text-white rounded-xl title-font text-2xl border-2 border-blue-400">
+                    🔵 파랑이 관점
+                </button>
+            </div>
+
+            
+            <button id="btn-toggle-celestial" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl title-font text-xl border-2 border-slate-600 transition flex items-center gap-2">
+                <span>🌍 외부환경 표시</span>
+                <span id="celestial-status-tag" class="text-sm bg-slate-900 px-2 py-0.5 rounded border border-slate-700 text-slate-400">OFF</span>
+            </button>
+
+            
+            <div class="flex flex-col flex-1 max-w-xs bg-slate-800 p-3 rounded-xl border border-slate-600">
+                <div class="flex justify-between items-center mb-1">
+                    <label class="title-font text-xl text-slate-300">우주선 속도 (v)</label>
+                    <span id="speed-display" class="font-mono text-xl font-bold text-yellow-400 bg-black px-3 py-1 rounded">0.50 c</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-mono text-slate-400">0</span>
+                    <input type="range" id="speed-slider" min="0" max="0.50" step="0.01" value="0.5">
+                    <span class="text-sm font-mono text-slate-400">0.50c</span>
+                </div>
+            </div>
+
+            
+            <div class="flex gap-3">
+                <button id="btn-fire" class="px-6 py-4 bg-gradient-to-b from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 text-black font-bold rounded-xl title-font text-3xl shadow-[0_0_15px_rgba(245,158,11,0.5)] transition transform active:scale-95">
+                    ⚡ 발사!
+                </button>
+                <button id="btn-reset" class="px-4 py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-xl title-font text-2xl transition shadow-lg border border-slate-500">
+                    🔄 초기화
+                </button>
+            </div>
+
+            
+            <div class="flex flex-col gap-2">
+                <button id="btn-show-data" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg title-font text-lg border border-emerald-500 transition">
+                    📊 물리량 정보
+                </button>
+                <button id="btn-show-minkowski" class="px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-lg title-font text-lg border border-purple-500 transition">
+                    📈 시공간 도표
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    
+    
+    <div id="phase2-container" class="flex-1 relative w-full h-full flex flex-col hidden overflow-hidden bg-slate-950">
+        
+        
+        <div class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-2 bg-purple-950/80 px-4 py-1.5 rounded-xl border border-purple-600/50 shadow">
+                <span class="text-xl">🧊</span>
+                <span class="title-font text-lg text-purple-200">블록 유니버스 (4D 시공간 - 30km 우주선)</span>
+            </div>
+
+            
+            <div class="flex gap-2 items-center bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+                <button id="p2-btn-red" class="btn-toggle px-3 py-1.5 bg-red-600 text-white rounded-lg title-font text-base border border-red-400">
+                    🔴 빨강이 관점 (우주선 정지계)
+                </button>
+                <button id="p2-btn-blue" class="btn-toggle active-view px-3 py-1.5 bg-blue-600 text-white rounded-lg title-font text-base border border-blue-400">
+                    🔵 파랑이 관점 (외부/지구 정지계)
+                </button>
+            </div>
+
+            
+            <div class="flex items-center gap-3 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+                <span class="title-font text-slate-300 text-sm">속도 v:</span>
+                <input type="range" id="p2-speed-slider" min="0" max="0.50" step="0.01" value="0.5" class="w-28">
+                <span id="p2-speed-disp" class="mono-font text-yellow-400 text-sm font-bold w-12">0.50c</span>
+            </div>
+
+            
+            <div class="flex items-center gap-3 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+                <span class="title-font text-slate-300 text-sm" id="p2-time-label">시간 (t):</span>
+                <input type="range" id="p2-time-slider" min="-25" max="50" step="0.5" value="15" class="w-36">
+                <span id="p2-time-disp" class="mono-font text-emerald-400 text-sm font-bold w-16">15.00 μs</span>
+            </div>
+        </div>
+
+        
+        <div class="flex-1 relative w-full h-full overflow-hidden">
+            <canvas id="p2BlockCanvas" class="absolute inset-0 w-full h-full bg-slate-950"></canvas>
+        </div>
+
+        
+        <div id="p2-edu-banner" class="bg-slate-900 border-t border-slate-800 p-3 px-6 z-20 flex justify-between items-center text-sm shadow-xl">
+            <div class="flex items-center gap-3">
+                <span class="bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 px-3 py-1 rounded-full title-font text-base">
+                    💡 핵심 물리 인사이트
+                </span>
+                <p id="p2-banner-text" class="text-slate-200 title-font text-base">
+                    파랑이 관점에서는 A와 B의 피격 사건을 잇는 직선이 기울어져 있으며, 우주선의 길이 30km 확장에 따라 시간격 및 세계선 분리가 훨씬 선명하게 나타납니다!
+                </p>
+            </div>
+            <div class="flex gap-4 mono-font text-xs text-slate-400">
+                <div>로런츠 인자 γ = <span id="p2-val-gamma" class="text-yellow-400 font-bold">1.155</span></div>
+                <div>A-B 피격 기울기 = <span id="p2-val-slope" class="text-cyan-400 font-bold">v/c = 0.500</span></div>
+            </div>
+        </div>
+
+    </div>
+
+    
+    <div id="modal-data" class="modal-overlay">
+        <div class="bg-slate-800 p-8 rounded-2xl border border-slate-600 shadow-2xl min-w-[400px] relative">
+            <button class="close-modal absolute top-4 right-6 text-4xl text-slate-400 hover:text-white">&times;</button>
+            <h2 class="title-font text-3xl text-emerald-400 mb-6 border-b border-slate-600 pb-2">📊 상대론적 물리량 상세 정보 (L = 30km)</h2>
+            
+            <div class="mono-font text-lg flex flex-col gap-3">
+                <div class="flex justify-between bg-slate-900 p-2 rounded"><span>속도 v :</span> <span id="val-v" class="text-blue-400 font-bold">0.50 c</span></div>
+                <div class="flex justify-between bg-slate-900 p-2 rounded"><span>로런츠 인자 γ :</span> <span id="val-gamma" class="text-yellow-400 font-bold">1.155</span></div>
+                <div class="flex justify-between bg-slate-900 p-2 rounded"><span class="text-cyan-400">우주선 관측 길이 (L') :</span> <span id="val-ship-len" class="text-cyan-300 font-bold">25.98 km</span></div>
+                <hr class="border-slate-600 my-2">
+                <div class="text-sm text-slate-400 mb-1">현재 선택된 관점 기준 시간 (발사 = 0.00 μs)</div>
+                <div class="flex justify-between bg-slate-900 p-2 rounded"><span class="text-red-400">A 피격 시간 (t_A) :</span> <span id="val-ta" class="font-bold">--</span></div>
+                <div class="flex justify-between bg-slate-900 p-2 rounded"><span class="text-blue-400">B 피격 시간 (t_B) :</span> <span id="val-tb" class="font-bold">--</span></div>
+                <div class="flex justify-between bg-slate-900 p-2 rounded border border-yellow-500/30 mt-2"><span class="text-yellow-400 font-bold">시간 차이 (Δt) :</span> <span id="val-dt" class="font-bold text-xl text-yellow-300">0.00 μs</span></div>
+                <div class="flex justify-between bg-slate-900 p-2 rounded mt-2"><span class="text-purple-400">사망 정보 도달 (t_ret) :</span> <span id="val-tret" class="font-bold text-lg">--</span></div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="modal-minkowski" class="modal-overlay p-4 sm:p-6">
+        <div class="w-full h-full max-w-[96vw] max-h-[92vh] bg-slate-900 rounded-2xl border border-slate-600 shadow-2xl flex flex-col overflow-hidden relative">
+            <div class="flex justify-between items-center px-6 py-3.5 border-b border-slate-700 bg-slate-800 shrink-0">
+                <h2 class="title-font text-2xl sm:text-3xl text-purple-400">📈 시공간 도표 (Minkowski Diagram - L = 30km)</h2>
+                <div class="flex gap-4 items-center">
+                    <span class="text-slate-300 text-base sm:text-lg">현재 속도: <span id="mink-v-disp" class="font-mono text-yellow-400 font-bold">0.50c</span></span>
+                    <button class="close-modal text-3xl sm:text-4xl text-slate-400 hover:text-white leading-none">&times;</button>
+                </div>
+            </div>
+            
+            <div class="flex-1 flex gap-3 p-3 bg-black overflow-hidden">
+                
+                <div class="flex-1 border border-red-500/80 rounded-xl relative overflow-hidden bg-slate-950">
+                    <div class="absolute top-3 left-3 bg-red-600/90 text-white px-3 py-1 rounded-lg title-font text-sm sm:text-base z-10 shadow border border-red-400">🔴 빨강이 관점 (우주선 정지계)</div>
+                    <canvas id="canvas-mink-red" class="w-full h-full"></canvas>
+                </div>
+                
+                
+                <div class="flex-1 border border-blue-500/80 rounded-xl relative overflow-hidden bg-slate-950">
+                    <div class="absolute top-3 left-3 bg-blue-600/90 text-white px-3 py-1 rounded-lg title-font text-sm sm:text-base z-10 shadow border border-blue-400">🔵 파랑이 관점 (외부 관성계)</div>
+                    <canvas id="canvas-mink-blue" class="w-full h-full"></canvas>
+                </div>
+            </div>
+            
+            <div id="minkowski-legend" class="p-3 bg-slate-800 text-center text-slate-300 title-font text-base sm:text-lg flex justify-center gap-4 sm:gap-6 flex-wrap shrink-0 border-t border-slate-700">
+                <span class="text-yellow-400">■ 광선 (발사 - 45° 기울기)</span>
+                <span class="text-cyan-400">■ 귀환 정보 (죽음 - 45° 기울기)</span>
+                <span class="text-green-400">■ 외계인 A/B 세계선</span>
+                <span class="text-white">■ 동시성의 선 (빨강이 기준)</span>
+                <span id="mink-legend-earth" class="text-blue-400 hidden">■ 지구 세계선 🌍</span>
+                <span id="mink-legend-dragon" class="text-emerald-400 hidden">■ 녹색이 세계선 🐉</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>!CanvasRenderingContext2D['prototype']['roundRect']&&(CanvasRenderingContext2D['prototype']['roundRect']=function(a,b,c,d,e){if(typeof e==='number')e=[e,e,e,e];const [f,g,i,j]=e;return this['beginPath'](),this['moveTo'](a+f,b),this['lineTo'](a+c-g,b),this['quadraticCurveTo'](a+c,b,a+c,b+g),this['lineTo'](a+c,b+d-i),this['quadraticCurveTo'](a+c,b,a+c-i,b+d),this['lineTo'](a+j,b+d),this['quadraticCurveTo'](a,b+d,a,b+d-j),this['lineTo'](a,b+f),this['quadraticCurveTo'](a,b,a+f,b),this['closePath'](),this;});const C=0x1,L=0x1e,TIME_MULTIPLIER=3.33;let activePhase=0x1,state={'v':0.5,'gamma':1.155,'view':'blue','status':'idle','simTime':0x0,'showEarthDragon':![],'events':{'A':{'hit':![],'t_red':0x0,'x_red':0x0,'t_blue':0x0,'x_blue':0x0,'hitScreenX':null,'hitScreenY':null},'B':{'hit':![],'t_red':0x0,'x_red':0x0,'t_blue':0x0,'x_blue':0x0,'hitScreenX':null,'hitScreenY':null},'Return':{'received':![],'t_red':0x1e,'t_blue':0x1e,'hitScreenX':null,'hitScreenY':null}}};function calculatePhysics(){state['gamma']=0x1/Math['sqrt'](0x1-state['v']*state['v']);const a=L/0x2,b=-L/0x2,c=L/0x2,d=L/0x2,e=L;state['events']['A']['t_red']=a,state['events']['A']['x_red']=b,state['events']['B']['t_red']=c,state['events']['B']['x_red']=d,state['events']['Return']['t_red']=e,state['events']['A']['t_blue']=state['gamma']*(a+state['v']*b),state['events']['A']['x_blue']=state['gamma']*(b+state['v']*a),state['events']['B']['t_blue']=state['gamma']*(c+state['v']*d),state['events']['B']['x_blue']=state['gamma']*(d+state['v']*c),state['events']['Return']['t_blue']=state['gamma']*(e+state['v']*0x0),state['events']['Return']['x_blue']=state['gamma']*(0x0+state['v']*e),updateDataPanel(),p2_calculatePhysics();}const canvas=document['getElementById']('simCanvas'),ctx=canvas['getContext']('2d');let animId,lastTime=0x0;function resizeCanvas(){canvas&&canvas['parentElement']&&(canvas['width']=canvas['parentElement']['clientWidth'],canvas['height']=canvas['parentElement']['clientHeight']);p2_resizeCanvases();if(activePhase===0x1&&state['status']==='idle')drawSimulation();if(activePhase===0x2)p2_render();}window['addEventListener']('resize',resizeCanvas);function formatTime(a){return(a*TIME_MULTIPLIER)['toFixed'](0x2)+'\x20μs';}function updateDataPanel(){document['getElementById']('val-v')['textContent']=state['v']['toFixed'](0x2)+'\x20c',document['getElementById']('val-gamma')['textContent']=state['gamma']['toFixed'](0x3),document['getElementById']('mink-v-disp')['textContent']=state['v']['toFixed'](0x2)+'\x20c';const a=state['view']==='red',b=a?L:L/state['gamma'],c=document['getElementById']('val-ship-len');c&&(c['textContent']=''['concat'](b['toFixed'](0x2),'\x20km\x20')['concat'](a?'(고유길이\x20L)':'(길이수축\x20L/γ)'));const d=a?state['events']['A']['t_red']:state['events']['A']['t_blue'],e=a?state['events']['B']['t_red']:state['events']['B']['t_blue'],f=a?state['events']['Return']['t_red']:state['events']['Return']['t_blue'];document['getElementById']('val-ta')['textContent']=formatTime(d),document['getElementById']('val-tb')['textContent']=formatTime(e),document['getElementById']('val-dt')['textContent']=formatTime(Math['abs'](e-d)),document['getElementById']('val-tret')['textContent']=formatTime(f);}document['getElementById']('btn-show-data')['addEventListener']('click',()=>{document['getElementById']('modal-data')['classList']['add']('active');}),document['getElementById']('btn-show-minkowski')['addEventListener']('click',()=>{document['getElementById']('modal-minkowski')['classList']['add']('active'),drawMinkowski();}),document['querySelectorAll']('.close-modal')['forEach'](a=>{a['addEventListener']('click',b=>{b['target']['closest']('.modal-overlay')['classList']['remove']('active');});});const tabPhase1=document['getElementById']('tab-phase1'),tabPhase2=document['getElementById']('tab-phase2'),phase1Cont=document['getElementById']('phase1-container'),phase2Cont=document['getElementById']('phase2-container');tabPhase1['addEventListener']('click',()=>{activePhase=0x1,tabPhase1['className']='phase-tab\x20active-phase\x20px-4\x20py-2\x20rounded-lg\x20title-font\x20text-lg\x20border\x20border-transparent',tabPhase2['className']='phase-tab\x20px-4\x20py-2\x20bg-slate-800\x20text-slate-400\x20hover:text-white\x20rounded-lg\x20title-font\x20text-lg\x20border\x20border-slate-700',phase1Cont['classList']['remove']('hidden'),phase2Cont['classList']['add']('hidden'),statusBadge['classList']['remove']('hidden'),setView(state['view']),resizeCanvas();}),tabPhase2['addEventListener']('click',()=>{activePhase=0x2,tabPhase2['className']='phase-tab\x20active-phase\x20px-4\x20py-2\x20rounded-lg\x20title-font\x20text-lg\x20border\x20border-transparent',tabPhase1['className']='phase-tab\x20px-4\x20py-2\x20bg-slate-800\x20text-slate-400\x20hover:text-white\x20rounded-lg\x20title-font\x20text-lg\x20border\x20border-slate-700',phase2Cont['classList']['remove']('hidden'),phase1Cont['classList']['add']('hidden'),statusBadge['classList']['add']('hidden'),p2_setView(p2State['view']),resizeCanvas();});const btnToggleCelestial=document['getElementById']('btn-toggle-celestial'),tagCelestialStatus=document['getElementById']('celestial-status-tag');btnToggleCelestial['addEventListener']('click',()=>{state['showEarthDragon']=!state['showEarthDragon'],state['showEarthDragon']?(btnToggleCelestial['className']='px-4\x20py-3\x20bg-emerald-900/60\x20hover:bg-emerald-800/80\x20text-emerald-200\x20rounded-xl\x20title-font\x20text-xl\x20border-2\x20border-emerald-400\x20shadow-[0_0_12px_rgba(16,185,129,0.4)]\x20transition\x20flex\x20items-center\x20gap-2',tagCelestialStatus['textContent']='ON',tagCelestialStatus['className']='text-sm\x20bg-emerald-500\x20text-black\x20font-bold\x20px-2\x20py-0.5\x20rounded\x20border\x20border-emerald-300',document['getElementById']('mink-legend-earth')['classList']['remove']('hidden'),document['getElementById']('mink-legend-dragon')['classList']['remove']('hidden')):(btnToggleCelestial['className']='px-4\x20py-3\x20bg-slate-800\x20hover:bg-slate-700\x20text-slate-300\x20rounded-xl\x20title-font\x20text-xl\x20border-2\x20border-slate-600\x20transition\x20flex\x20items-center\x20gap-2',tagCelestialStatus['textContent']='OFF',tagCelestialStatus['className']='text-sm\x20bg-slate-900\x20px-2\x20py-0.5\x20rounded\x20border\x20border-slate-700\x20text-slate-400',document['getElementById']('mink-legend-earth')['classList']['add']('hidden'),document['getElementById']('mink-legend-dragon')['classList']['add']('hidden')),drawSimulation();});const btnRed=document['getElementById']('btn-view-red'),btnBlue=document['getElementById']('btn-view-blue'),statusBadge=document['getElementById']('status-badge');function setView(a){state['view']=a,a==='red'?(btnRed['classList']['add']('active-view'),btnBlue['classList']['remove']('active-view'),statusBadge['textContent']='🔴\x20빨강이\x20관점\x20(우주선\x20내부)',statusBadge['className']='bg-red-600\x20text-white\x20px-4\x20py-1.5\x20rounded-xl\x20text-lg\x20title-font\x20shadow-lg\x20border\x20border-red-400'):(btnBlue['classList']['add']('active-view'),btnRed['classList']['remove']('active-view'),statusBadge['textContent']='🔵\x20파랑이\x20관점\x20(외부\x20관성계)',statusBadge['className']='bg-blue-600\x20text-white\x20px-4\x20py-1.5\x20rounded-xl\x20text-lg\x20title-font\x20shadow-lg\x20border\x20border-blue-400'),updateDataPanel(),resetSim();}btnRed['addEventListener']('click',()=>setView('red')),btnBlue['addEventListener']('click',()=>setView('blue'));const sliderV=document['getElementById']('speed-slider'),displayV=document['getElementById']('speed-display');sliderV['addEventListener']('input',a=>{state['v']=parseFloat(a['target']['value']),displayV['textContent']=state['v']['toFixed'](0x2)+'\x20c',p2State['v']=state['v'],document['getElementById']('p2-speed-slider')['value']=state['v'],document['getElementById']('p2-speed-disp')['textContent']=state['v']['toFixed'](0x2)+'c',resetSim();}),document['getElementById']('btn-fire')['addEventListener']('click',()=>{if(state['status']==='idle'){state['status']='playing',lastTime=performance['now']();if(!animId)loop(performance['now']());}}),document['getElementById']('btn-reset')['addEventListener']('click',resetSim);function resetSim(){state['status']='idle',state['simTime']=0x0,state['events']['A']['hit']=![],state['events']['B']['hit']=![],state['events']['A']['hitScreenX']=null,state['events']['A']['hitScreenY']=null,state['events']['B']['hitScreenX']=null,state['events']['B']['hitScreenY']=null,state['events']['Return']['received']=![],state['events']['Return']['hitScreenX']=null,state['events']['Return']['hitScreenY']=null,hideEventOverlays(),calculatePhysics(),drawSimulation();}function drawDragon(a,b,c,d,e=![]){a['save'](),a['translate'](b,c);if(e)a['scale'](1.5,1.5);a['fillStyle']=d,a['beginPath'](),a['moveTo'](0x0,0x0),a['quadraticCurveTo'](-0x1e,0xa,-0x19,0x19),a['quadraticCurveTo'](-0xf,0xf,0x0,0xf),a['fill'](),a['beginPath'](),a['arc'](0x0,0x0,0x12,0x0,Math['PI']*0x2),a['fill'](),a['fillStyle']='#fef08a',a['beginPath'](),a['moveTo'](-0x8,-0xe),a['lineTo'](-0xc,-0x1a),a['lineTo'](-0x2,-0x11),a['fill'](),a['beginPath'](),a['moveTo'](0x8,-0xe),a['lineTo'](0xc,-0x1a),a['lineTo'](0x2,-0x11),a['fill'](),a['fillStyle']=d,a['beginPath'](),a['ellipse'](0x0,0x8,0xe,0xa,0x0,0x0,Math['PI']*0x2),a['fill'](),a['fillStyle']='white',a['beginPath'](),a['arc'](-0x6,-0x4,0x5,0x0,Math['PI']*0x2),a['fill'](),a['beginPath'](),a['arc'](0x6,-0x4,0x5,0x0,Math['PI']*0x2),a['fill'](),a['fillStyle']='black',a['beginPath'](),a['arc'](-0x6,-0x4,0x2,0x0,Math['PI']*0x2),a['fill'](),a['beginPath'](),a['arc'](0x6,-0x4,0x2,0x0,Math['PI']*0x2),a['fill'](),a['restore']();}function getEarthStageInfo(a){if(a<-0xf)return{'icon':'🌋','label':'용암\x20바다','sub':'원시\x20지구'};if(a<0x0)return{'icon':'🌊','label':'원시\x20바다','sub':'단세포\x20생물'};if(a<0xf)return{'icon':'🦖','label':'공룡\x20시대','sub':'거대\x20공룡'};if(a<0x23)return{'icon':'🏛️','label':'인류\x20문명','sub':'고대\x20도시'};return{'icon':'🏙️','label':'미래\x20도시','sub':'첨단\x20문명'};}function getDragonStageInfo(a){if(a<-0xf)return{'icon':'🥚','label':'드래곤\x20알','sub':'부화\x20전'};if(a<0x0)return{'icon':'🐣','label':'아기\x20드래곤','sub':'유년기'};if(a<0xf)return{'icon':'🐉','label':'성체\x20드래곤','sub':'전성기'};if(a<0x23)return{'icon':'👓🐉','label':'노년\x20드래곤','sub':'노년기'};return{'icon':'💀🐉','label':'별이\x20됨','sub':'전설\x20속으로'};}const stars=Array['from']({'length':0x96},()=>({'x':Math['random'](),'y':Math['random'](),'s':Math['random']()*0x2+0x1,'a':Math['random']()}));function drawSimulation(){if(!canvas)return;const a=canvas['width'],b=canvas['height'],c=b/0x2,d=c-0x23,e=c+0x19;ctx['clearRect'](0x0,0x0,a,b);const f=state['simTime'];let g,h,i;state['showEarthDragon']?(g=0x64,i=a*0.85/g,h=a/0x2):(g=0x32,i=a*0.82/g,h=a/0x2);ctx['fillStyle']='#fff';let j=state['view']==='red'?-state['v']*0x14:0x0;stars['forEach'](B=>{let D=(B['x']*a+j*f*0xa)%a;if(D<0x0)D+=a;ctx['globalAlpha']=B['a']*0.8,ctx['beginPath'](),ctx['arc'](D,B['y']*b,B['s'],0x0,Math['PI']*0x2),ctx['fill']();}),ctx['globalAlpha']=0x1;let k,l,m,n=state['view']==='red'?state['events']['A']['t_red']:state['events']['A']['t_blue'],o=state['view']==='red'?state['events']['B']['t_red']:state['events']['B']['t_blue'],p=state['view']==='red'?state['events']['Return']['t_red']:state['events']['Return']['t_blue'];const q=L/0x2;if(state['view']==='red')k=0x0,l=-q,m=q;else{const B=L/state['gamma'];k=state['v']*f,l=k-B/0x2,m=k+B/0x2;}if(state['showEarthDragon']){const D=-0x28,E=0x28;let F,G,I,J;state['view']==='blue'?(F=D,G=E,I=f,J=f):(F=D/state['gamma']-state['v']*f,G=E/state['gamma']-state['v']*f,I=f/state['gamma']+state['v']*D,J=f/state['gamma']+state['v']*E);const K=h+F*i,M=h+G*i,N=c-0x14;state['view']==='red'&&(ctx['save'](),ctx['strokeStyle']='rgba(239,\x2068,\x2068,\x200.4)',ctx['lineWidth']=0x2,ctx['setLineDash']([0x6,0x6]),ctx['beginPath'](),ctx['moveTo'](K,N),ctx['lineTo'](M,N),ctx['stroke'](),ctx['restore']());const O=getEarthStageInfo(I);ctx['save'](),ctx['fillStyle']='#1e3a8a',ctx['beginPath'](),ctx['arc'](K,N,0x20,0x0,Math['PI']*0x2),ctx['fill'](),ctx['strokeStyle']='#3b82f6',ctx['lineWidth']=0x3,ctx['stroke'](),ctx['font']='32px\x20sans-serif',ctx['textAlign']='center',ctx['textBaseline']='middle',ctx['fillText'](O['icon'],K,N),ctx['fillStyle']='#0f172a',ctx['strokeStyle']='#3b82f6',ctx['lineWidth']=1.5,ctx['beginPath'](),ctx['roundRect'](K-0x3c,N+0x28,0x78,0x26,0x8),ctx['fill'](),ctx['stroke'](),ctx['fillStyle']='#93c5fd',ctx['font']='bold\x2014px\x20Jua',ctx['textAlign']='center',ctx['fillText']('지구\x20('['concat'](O['label'],')'),K,N+0x36),ctx['fillStyle']='#cbd5e1',ctx['font']='11px\x20Roboto\x20Mono',ctx['fillText']('t\x20=\x20'['concat'](I['toFixed'](0x1),'\x20μs'),K,N+0x46),ctx['restore']();const P=getDragonStageInfo(J);ctx['save'](),ctx['fillStyle']='#064e3b',ctx['beginPath'](),ctx['arc'](M,N,0x20,0x0,Math['PI']*0x2),ctx['fill'](),ctx['strokeStyle']='#10b981',ctx['lineWidth']=0x3,ctx['stroke'](),ctx['font']='32px\x20sans-serif',ctx['textAlign']='center',ctx['textBaseline']='middle',ctx['fillText'](P['icon'],M,N),ctx['fillStyle']='#0f172a',ctx['strokeStyle']='#10b981',ctx['lineWidth']=1.5,ctx['beginPath'](),ctx['roundRect'](M-0x41,N+0x28,0x82,0x26,0x8),ctx['fill'](),ctx['stroke'](),ctx['fillStyle']='#6ee7b7',ctx['font']='bold\x2014px\x20Jua',ctx['textAlign']='center',ctx['fillText']('녹색이\x20별\x20('['concat'](P['label'],')'),M,N+0x36),ctx['fillStyle']='#cbd5e1',ctx['font']='11px\x20Roboto\x20Mono',ctx['fillText']('t\x20=\x20'['concat'](J['toFixed'](0x1),'\x20μs'),M,N+0x46),ctx['restore']();}let r=state['view']==='red'?-state['v']*f:0x0;const s=h+r*i;drawDragon(ctx,s,b-0x78,'#3b82f6',!![]),ctx['fillStyle']='#60a5fa',ctx['font']='24px\x20Jua',ctx['textAlign']='center',ctx['fillText']('파랑이',s,b-0x28);if(state['view']==='blue')ctx['fillText']('📸\x20(관찰\x20기준)',s,b-0xf);const u=h+k*i,v=h+l*i,w=h+m*i,x=0x78;if(state['view']==='blue'&&f>0x0){const Q=L/state['gamma'],R=h,S=h-Q/0x2*i,T=h+Q/0x2*i;ctx['save'](),ctx['globalAlpha']=0.25,ctx['fillStyle']='#020617',ctx['strokeStyle']='#64748b',ctx['lineWidth']=0x2,ctx['setLineDash']([0x8,0x8]),ctx['beginPath'](),ctx['roundRect'](S,c-x/0x2,T-S,x,0x14),ctx['fill'](),ctx['stroke'](),ctx['setLineDash']([]),ctx['fillStyle']='#94a3b8',ctx['font']='20px\x20Jua',ctx['textAlign']='center',ctx['fillText']('📍\x20발사\x20위치\x20(t=0)',R,c-x/0x2-0xf),ctx['font']='50px\x20sans-serif',ctx['textBaseline']='middle',ctx['fillText']('👽',S+0x28,e),ctx['fillText']('👽',T-0x28,e),drawDragon(ctx,R,e,'#ef4444',![]),ctx['restore']();}ctx['fillStyle']='#1e293b',ctx['strokeStyle']='#64748b',ctx['lineWidth']=0x4,ctx['beginPath'](),ctx['roundRect'](v,c-x/0x2,w-v,x,0x14),ctx['fill'](),ctx['stroke']();const y=state['view']==='red'?L:L/state['gamma'];ctx['fillStyle']='#94a3b8',ctx['font']='bold\x2013px\x20Jua',ctx['textAlign']='center',ctx['fillText']('📐\x20우주선\x20관측\x20길이:\x20'['concat'](y['toFixed'](0x2),'\x20km\x20')['concat'](state['view']==='blue'?'(길이\x20수축\x20L/γ)':'(고유\x20길이\x20L)'),u,c-x/0x2+0x14);if(f>0x0){if(f<=n){const U=-f,V=h+U*i,X=h;let Y=V+0x3c;if(Y>X)Y=X;drawPulse(ctx,Y,d,V,d,'#eab308',![]);}else{if(f>n&&f<=p){const Z=state['view']==='red'?-q:state['events']['A']['x_blue'],a0=Z+(f-n),a1=h+a0*i,a2=h+Z*i;let a3=a1-0x3c;if(a3<a2)a3=a2;drawPulse(ctx,a3,d,a1,d,'#06b6d4',!![]);}}if(f<=o){const a4=f,a5=h+a4*i,a6=h;let a7=a5-0x3c;if(a7<a6)a7=a6;drawPulse(ctx,a7,d,a5,d,'#eab308',![]);}else{if(f>o&&f<=p){const a8=state['view']==='red'?q:state['events']['B']['x_blue'],a9=a8-(f-o),aa=h+a9*i,ab=h+a8*i;let ac=aa+0x3c;if(ac>ab)ac=ab;drawPulse(ctx,ac,d,aa,d,'#06b6d4',!![]);}}}ctx['font']='50px\x20sans-serif',ctx['textAlign']='center',ctx['textBaseline']='middle';const z=v+0x28,A=w-0x28;f<=n?(ctx['fillText']('👽',z,e),hideEventOverlay('a')):(state['events']['A']['hitScreenX']===null&&(state['events']['A']['hitScreenX']=z,state['events']['A']['hitScreenY']=e,state['events']['A']['hit']=!![]),ctx['fillText']('💀',state['events']['A']['hitScreenX'],state['events']['A']['hitScreenY']),showEventOverlay('a',state['events']['A']['hitScreenX'],state['events']['A']['hitScreenY']-0x3c)),f<=o?(ctx['fillText']('👽',A,e),hideEventOverlay('b')):(state['events']['B']['hitScreenX']===null&&(state['events']['B']['hitScreenX']=A,state['events']['B']['hitScreenY']=e,state['events']['B']['hit']=!![]),ctx['fillText']('💀',state['events']['B']['hitScreenX'],state['events']['B']['hitScreenY']),showEventOverlay('b',state['events']['B']['hitScreenX'],state['events']['B']['hitScreenY']-0x3c)),drawDragon(ctx,u,e,'#ef4444',![]),f>=p?(state['events']['Return']['hitScreenX']===null&&(state['events']['Return']['hitScreenX']=u,state['events']['Return']['hitScreenY']=d-0x3c,state['events']['Return']['received']=!![]),showEventOverlay('center',state['events']['Return']['hitScreenX'],state['events']['Return']['hitScreenY']),state['status']==='playing'&&f>p+0x4&&(state['status']='idle')):hideEventOverlay('center');}function drawPulse(a,b,c,d,e,f,g=![]){a['beginPath'](),a['moveTo'](b,c),a['lineTo'](d,e),a['strokeStyle']=f,a['lineWidth']=0x6,a['lineCap']='round',g?(a['setLineDash']([0x8,0x8]),a['stroke'](),a['setLineDash']([]),a['fillStyle']='#22d3ee',a['beginPath'](),a['arc'](d,e,0x8,0x0,Math['PI']*0x2),a['fill'](),a['shadowBlur']=0xa,a['shadowColor']='#22d3ee',a['stroke'](),a['shadowBlur']=0x0):(a['stroke'](),a['strokeStyle']=f+'66',a['lineWidth']=0xe,a['stroke'](),a['fillStyle']='#fff',a['beginPath'](),a['arc'](d,e,0x5,0x0,Math['PI']*0x2),a['fill']());}function showEventOverlay(a,b,c){const d=document['getElementById']('event-overlay-'['concat'](a));d&&d['classList']['contains']('hidden')&&(d['classList']['remove']('hidden'),d['classList']['add']('flex')),d&&(d['style']['left']=''['concat'](b,'px'),d['style']['top']=''['concat'](c,'px'));}function hideEventOverlay(a){const b=document['getElementById']('event-overlay-'['concat'](a));b&&(b['classList']['add']('hidden'),b['classList']['remove']('flex'));}function hideEventOverlays(){['a','b','center']['forEach'](hideEventOverlay);}function loop(a){if(!lastTime)lastTime=a;const b=(a-lastTime)/0x3e8;lastTime=a,activePhase===0x1&&state['status']==='playing'&&(state['simTime']+=b*0x5,drawSimulation()),animId=requestAnimationFrame(loop);}function drawMinkowski(){const a=document['getElementById']('canvas-mink-red'),b=document['getElementById']('canvas-mink-blue');if(!a||!b)return;const c=a['getContext']('2d'),d=b['getContext']('2d');[a,b]['forEach'](f=>{f['parentElement']&&(f['width']=f['parentElement']['clientWidth'],f['height']=f['parentElement']['clientHeight']);});const e=(f,g)=>{const h=f['canvas']['width'],j=f['canvas']['height'];f['clearRect'](0x0,0x0,h,j);const k=state['showEarthDragon'],l=L/0x2,m=g?0x23:Math['max'](0x23,L*state['gamma']+0x5),n=k?0x30:0x19,o=0x32,p=0x32,q=Math['min']((h-o)/(n*0x2),(j-p)/m),r=q,s=q,t=m*s,u=Math['min'](j-0x19,(j+t)/0x2+0xa),w=h/0x2,x=(F,G)=>({'px':w+F*r,'py':u-G*s});f['strokeStyle']='#1e293b',f['lineWidth']=0x1;for(let F=0x0;F<=m;F+=0x5){let G=u-F*s;f['beginPath'](),f['moveTo'](0x0,G),f['lineTo'](h,G),f['stroke']();}for(let I=-Math['ceil'](n);I<=Math['ceil'](n);I+=0xa){let J=w+I*r;f['beginPath'](),f['moveTo'](J,0x0),f['lineTo'](J,j),f['stroke']();}f['strokeStyle']='#94a3b8',f['lineWidth']=0x2,f['beginPath'](),f['moveTo'](w,0x0),f['lineTo'](w,j),f['stroke'](),f['beginPath'](),f['moveTo'](0x0,u),f['lineTo'](h,u),f['stroke'](),f['fillStyle']='#94a3b8',f['font']='14px\x20Roboto\x20Mono',f['fillText']('x',h-0x14,u-0xa),f['fillText']('ct',w+0xa,0x14);const y=(K,M,N,P=0x2,Q=[])=>{f['beginPath'](),f['moveTo'](K['px'],K['py']),f['lineTo'](M['px'],M['py']),f['strokeStyle']=N,f['lineWidth']=P,f['setLineDash'](Q),f['stroke'](),f['setLineDash']([]);},z=(K,M,N,P='left')=>{f['fillStyle']=M,f['beginPath'](),f['arc'](K['px'],K['py'],0x5,0x0,Math['PI']*0x2),f['fill'](),f['font']='16px\x20Jua',f['textAlign']=P==='left'?'left':'right',f['fillText'](N,K['px']+(P==='left'?0xa:-0xa),K['py']-0xa);};if(k){const K=-0x28,M=0x28;if(g){const N=K/state['gamma'],P=M/state['gamma'];y(x(N,0x0),x(N-state['v']*m,m),'#3b82f6',2.5,[0x6,0x4]),y(x(P,0x0),x(P-state['v']*m,m),'#10b981',2.5,[0x6,0x4]),z(x(N,0x0),'#3b82f6','지구\x20🌍','right'),z(x(P,0x0),'#10b981','녹색이\x20🐉','left');}else y(x(K,0x0),x(K,m),'#3b82f6',2.5,[0x6,0x4]),y(x(M,0x0),x(M,m),'#10b981',2.5,[0x6,0x4]),z(x(K,0x0),'#3b82f6','지구\x20🌍','right'),z(x(M,0x0),'#10b981','녹색이\x20🐉','left');}const A=x(0x0,0x0);let B,D,E;if(g)B=x(-l,l),D=x(l,l),E=x(0x0,L),y(x(-l,0x0),x(-l,m),'#22c55e',0x2,[0x5,0x5]),y(x(l,0x0),x(l,m),'#22c55e',0x2,[0x5,0x5]),y(A,x(0x0,m),'#ef4444',0x2,[0x5,0x5]);else{const Q=0x1/state['gamma'],R=state['v'],S=state['gamma']*(l-l*R),T=-S;B=x(T,S);const U=state['gamma']*(l+l*R),V=U;D=x(V,U);const X=L*state['gamma'],Y=L*state['gamma']*R;E=x(Y,X),y(x(-l*Q,0x0),x(-l*Q+R*m,m),'#22c55e',0x2,[0x5,0x5]),y(x(l*Q,0x0),x(l*Q+R*m,m),'#22c55e',0x2,[0x5,0x5]),y(A,x(R*m,m),'#ef4444',0x2,[0x5,0x5]);}y(A,B,'#eab308',0x3),y(A,D,'#eab308',0x3),y(B,E,'#06b6d4',0x3,[0x5,0x5]),y(D,E,'#06b6d4',0x3,[0x5,0x5]);if(k){const Z=-0x28,a0=0x28;if(g){const a1=Z/state['gamma']-state['v']*l,a2=a0/state['gamma']-state['v']*l,a3=x(a1,l),a4=x(a2,l);y(a3,a4,'#ffffff',2.5,[0x6,0x4]),f['fillStyle']='#ffffff',f['font']='bold\x2013px\x20Jua',f['textAlign']='center',f['fillText']('⚡\x20동시선\x20(t\x27=15\x20μs)',(a3['px']+a4['px'])/0x2,a3['py']-0xa);}else{const a5=state['v']*Z+l/state['gamma'],a6=state['v']*a0+l/state['gamma'],a7=x(Z,a5),a8=x(a0,a6);y(a7,a8,'#ffffff',2.5,[0x6,0x4]),f['fillStyle']='#ffffff',f['font']='bold\x2013px\x20Jua',f['textAlign']='center',f['fillText']('⚡\x20빨강이\x20동시선\x20(기울기\x20v)',(a7['px']+a8['px'])/0x2,(a7['py']+a8['py'])/0x2-0xc);}}else{if(g){const a9=x(-n+0x2,l),aa=x(n-0x2,l);y(a9,aa,'#ffffff',0x2,[0x4,0x4]);}else{const ab=-n+0x2,ac=n-0x2,ad=state['v']*ab+l/state['gamma'],ae=state['v']*ac+l/state['gamma'];y(x(ab,ad),x(ac,ae),'#ffffff',0x2,[0x4,0x4]);}}z(A,'#fff','발사'),z(B,'#ef4444','A\x20피격','right'),z(D,'#3b82f6','B\x20피격','left'),z(E,'#eab308','죽음\x20인지','left');};e(c,!![]),e(d,![]);}let p2State={'v':0.5,'view':'blue','time':0xf,'xEarth_blue':-0x28,'xDragon_blue':0x28,'xShip_red':0x0,'xA_red':-0xf,'xB_red':0xf,'tMin':-0x19,'tMax':0x32};const EARTH_STAGES=[{'t':-0x19,'label':'고조선','icon':'🏺','desc':'단군조선'},{'t':-0x5,'label':'삼국시대','icon':'🏯','desc':'고구려\x20·\x20백제\x20·\x20신라'},{'t':0xf,'label':'조선','icon':'👑','desc':'세종대왕의\x20시대'},{'t':0x23,'label':'대한민국','icon':'🇰🇷','desc':'현대\x20대한민국'},{'t':0x32,'label':'미래의\x20한국','icon':'🚀','desc':'아직\x20오지\x20않은\x20시대'}],DRAGON_STAGES=[{'t':-0x19,'label':'고대\x20프로토스','icon':'⚔️','desc':'프로토스\x20문명의\x20시작'},{'t':-0x5,'label':'칼라의\x20탄생','icon':'✨','desc':'칼라를\x20통한\x20정신적\x20결속'},{'t':0xf,'label':'아이어\x20침공','icon':'👾','desc':'초월체와\x20저그의\x20침공'},{'t':0x23,'label':'아몬과의\x20전쟁','icon':'⚡','desc':'공허의\x20유산'},{'t':0x32,'label':'아이어의\x20미래','icon':'🌌','desc':'아직\x20오지\x20않은\x20시대'}];function p2_calculatePhysics(){const a=0x1/Math['sqrt'](0x1-p2State['v']*p2State['v']);document['getElementById']('p2-val-gamma')['textContent']=a['toFixed'](0x3),document['getElementById']('p2-val-slope')['textContent']=p2State['v']['toFixed'](0x3);}const p2BlockCanvas=document['getElementById']('p2BlockCanvas'),p2BlockCtx=p2BlockCanvas?p2BlockCanvas['getContext']('2d'):null;function p2_resizeCanvases(){p2BlockCanvas&&p2BlockCanvas['parentElement']&&(p2BlockCanvas['width']=p2BlockCanvas['parentElement']['clientWidth'],p2BlockCanvas['height']=p2BlockCanvas['parentElement']['clientHeight']);}const p2BtnRed=document['getElementById']('p2-btn-red'),p2BtnBlue=document['getElementById']('p2-btn-blue');function p2_setView(a){p2State['view']=a,a==='red'?(p2BtnRed['classList']['add']('active-view'),p2BtnBlue['classList']['remove']('active-view'),document['getElementById']('p2-time-label')['textContent']='시간\x20(t\x27):'):(p2BtnBlue['classList']['add']('active-view'),p2BtnRed['classList']['remove']('active-view'),document['getElementById']('p2-time-label')['textContent']='시간\x20(t):'),p2_render();}p2BtnRed['addEventListener']('click',()=>p2_setView('red')),p2BtnBlue['addEventListener']('click',()=>p2_setView('blue'));const p2SpeedSlider=document['getElementById']('p2-speed-slider');p2SpeedSlider['addEventListener']('input',a=>{p2State['v']=parseFloat(a['target']['value']),document['getElementById']('p2-speed-disp')['textContent']=p2State['v']['toFixed'](0x2)+'c',sliderV['value']=p2State['v'],displayV['textContent']=p2State['v']['toFixed'](0x2)+'\x20c',state['v']=p2State['v'],p2_calculatePhysics(),p2_render();});const p2TimeSlider=document['getElementById']('p2-time-slider');p2TimeSlider['addEventListener']('input',a=>{p2State['time']=parseFloat(a['target']['value']),document['getElementById']('p2-time-disp')['textContent']=p2State['time']['toFixed'](0x2)+'\x20μs',p2_render();});function p2_render(){if(activePhase!==0x2)return;p2_calculatePhysics(),p2_renderBlockUniverseView(),p2_updateBannerText();}function p2_updateBannerText(){const a=document['getElementById']('p2-banner-text'),b=p2State['v'],c=0x1/Math['sqrt'](0x1-b*b);if(p2State['view']==='red')a['innerHTML']='<span\x20class=\x22text-red-400\x20font-bold\x22>🔴\x20빨강이\x20관점\x20(우주선\x20정지계):</span>\x20A/B\x20피격을\x20잇는\x20동시성선은\x20수평선(t\x27=15\x20μs)이며,\x20<span\x20class=\x22text-emerald-400\x20font-bold\x22>지구\x20공룡시대(🦖)</span>\x20및\x20<span\x20class=\x22text-emerald-400\x20font-bold\x22>녹색이\x20성체(🐉)</span>와\x20정확히\x20동시에\x20만납니다.';else{const d=-0x28*b+0xf/c,e=0x28*b+0xf/c;a['innerHTML']='<span\x20class=\x22text-blue-400\x20font-bold\x22>🔵\x20파랑이\x20관점\x20(지구/외부\x20정지계):</span>\x20A/B\x20피격을\x20잇는\x20직선(기울기\x20v='['concat'](b['toFixed'](0x2),')을\x20연장하면\x20<span\x20class=\x22text-amber-400\x20font-bold\x22>지구의\x20과거\x20(t=')['concat'](d['toFixed'](0x1),'μs)</span>\x20및\x20<span\x20class=\x22text-cyan-400\x20font-bold\x22>녹색이의\x20미래\x20(t=')['concat'](e['toFixed'](0x1),'μs)</span>와\x20만납니다!');}}function p2_renderBlockUniverseView(){if(!p2BlockCtx)return;const a=p2BlockCanvas['width'],b=p2BlockCanvas['height'];p2BlockCtx['clearRect'](0x0,0x0,a,b);const c=p2State['v'],d=0x1/Math['sqrt'](0x1-c*c),e=p2State['view']==='red',f=p2State['time'],g=0x50,h=0x28,i=g,j=h,k=a-0x2*g,l=b-0x2*h;p2BlockCtx['fillStyle']='#020617',p2BlockCtx['strokeStyle']='#334155',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['beginPath'](),p2BlockCtx['roundRect'](i,j,k,l,0x10),p2BlockCtx['fill'](),p2BlockCtx['stroke'](),p2BlockCtx['fillStyle']='#a855f7',p2BlockCtx['font']='bold\x2018px\x20Jua',p2BlockCtx['textAlign']='left',p2BlockCtx['fillText'](e?'🧊\x20빨강이\x20관점\x204D\x20블록\x20유니버스\x20(L=30km)':'🔵\x20파랑이\x20관점\x204D\x20블록\x20유니버스\x20(L=30km)',i+0x14,j-0xc),p2BlockCtx['font']='bold\x2012px\x20Jua',p2BlockCtx['textAlign']='right',p2BlockCtx['fillStyle']='#eab308',p2BlockCtx['fillText']('⚡\x20광선\x20(45°)',i+k-0xdc,j-0xc),p2BlockCtx['fillStyle']='#06b6d4',p2BlockCtx['fillText']('📡\x20귀환\x20정보\x20(45°)',i+k-0x78,j-0xc),p2BlockCtx['fillStyle']='#ef4444',p2BlockCtx['fillText']('🔴\x20A/B/우주선\x20세계선',i+k,j-0xc);const m=p2State['tMin'],n=p2State['tMax'],o=n-m,p=-0x3c,q=0x3c,r=q-p,s=Math['min'](k/r,l/o),u=i+k/0x2,w=j+l/0x2+(n+m)/0x2*s,y=(z,A)=>({'px':u+z*s,'py':w-A*s});p2BlockCtx['strokeStyle']='#1e293b',p2BlockCtx['lineWidth']=0x1;for(let z=-0x32;z<=0x32;z+=0xa){let A=y(z,m),B=y(z,n);p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](A['px'],A['py']),p2BlockCtx['lineTo'](B['px'],B['py']),p2BlockCtx['stroke']();}for(let D=-0x14;D<=0x28;D+=0xa){let E=y(p,D),F=y(q,D);p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](E['px'],E['py']),p2BlockCtx['lineTo'](F['px'],F['py']),p2BlockCtx['stroke'](),p2BlockCtx['fillStyle']='#64748b',p2BlockCtx['font']='bold\x2012px\x20Jua',p2BlockCtx['textAlign']='right',p2BlockCtx['fillText'](''['concat'](D,'\x20μs\x20—'),i-0x8,E['py']+0x4);}if(e){const G=y(0x0,0x0),I=y(-0xf,0xf),J=y(0xf,0xf),K=y(0x0,0x1e);[-0xf,0x0,0xf]['forEach']((R,S)=>{let T=y(R,m),U=y(R,n);p2BlockCtx['strokeStyle']=S===0x1?'#f59e0b':'#ef4444',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](T['px'],T['py']),p2BlockCtx['lineTo'](U['px'],U['py']),p2BlockCtx['stroke']();});const M=(R,S)=>{p2BlockCtx['strokeStyle']=S,p2BlockCtx['lineWidth']=3.5,p2BlockCtx['beginPath']();for(let T=m;T<=n;T+=0x1){let U=R/d-c*T,V=y(U,T);if(T===m)p2BlockCtx['moveTo'](V['px'],V['py']);else p2BlockCtx['lineTo'](V['px'],V['py']);}p2BlockCtx['stroke']();};M(-0x28,'#3b82f6'),M(0x28,'#10b981'),EARTH_STAGES['forEach'](R=>{let S=-0x28/d-c*R['t'],T=y(S,R['t']);p2_drawStageBadge(p2BlockCtx,T['px'],T['py'],R['icon'],R['label'],'#3b82f6','left');}),DRAGON_STAGES['forEach'](R=>{let S=0x28/d-c*R['t'],T=y(S,R['t']);p2_drawStageBadge(p2BlockCtx,T['px'],T['py'],R['icon'],R['label'],'#10b981','right');}),p2BlockCtx['strokeStyle']='#eab308',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](G['px'],G['py']),p2BlockCtx['lineTo'](I['px'],I['py']),p2BlockCtx['stroke'](),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](G['px'],G['py']),p2BlockCtx['lineTo'](J['px'],J['py']),p2BlockCtx['stroke'](),p2BlockCtx['strokeStyle']='#06b6d4',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['setLineDash']([0x5,0x5]),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](I['px'],I['py']),p2BlockCtx['lineTo'](K['px'],K['py']),p2BlockCtx['stroke'](),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](J['px'],J['py']),p2BlockCtx['lineTo'](K['px'],K['py']),p2BlockCtx['stroke'](),p2BlockCtx['setLineDash']([]),p2_drawPointMarker(p2BlockCtx,G['px'],G['py'],'⚡\x20발사\x20(t\x27=0)','#eab308','bottom'),p2_drawPointMarker(p2BlockCtx,I['px'],I['py'],'💥\x20A\x20(t\x27=15)','#ef4444','top'),p2_drawPointMarker(p2BlockCtx,J['px'],J['py'],'💥\x20B\x20(t\x27=15)','#ef4444','top'),p2_drawPointMarker(p2BlockCtx,K['px'],K['py'],'❗\x20인지\x20(t\x27=30)','#06b6d4','top');let N=y(-0x37,0xf),O=y(0x37,0xf);p2BlockCtx['strokeStyle']='#ef4444',p2BlockCtx['lineWidth']=2.5,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](N['px'],N['py']),p2BlockCtx['lineTo'](O['px'],O['py']),p2BlockCtx['stroke'](),p2BlockCtx['fillStyle']='#fca5a5',p2BlockCtx['font']='bold\x2013px\x20Jua',p2BlockCtx['textAlign']='right',p2BlockCtx['fillText']('⚡\x20동시성선\x20(t\x27=15\x20μs)',O['px'],O['py']-0x6);let P=y(-0x37,f),Q=y(0x37,f);p2BlockCtx['strokeStyle']='#f87171',p2BlockCtx['lineWidth']=0x2,p2BlockCtx['setLineDash']([0x6,0x4]),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](P['px'],P['py']),p2BlockCtx['lineTo'](Q['px'],Q['py']),p2BlockCtx['stroke'](),p2BlockCtx['setLineDash']([]);}else{let R=y(-0x28,m),S=y(-0x28,n),T=y(0x28,m),U=y(0x28,n);p2BlockCtx['strokeStyle']='#3b82f6',p2BlockCtx['lineWidth']=0x4,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](R['px'],R['py']),p2BlockCtx['lineTo'](S['px'],S['py']),p2BlockCtx['stroke'](),p2BlockCtx['strokeStyle']='#10b981',p2BlockCtx['lineWidth']=0x4,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](T['px'],T['py']),p2BlockCtx['lineTo'](U['px'],U['py']),p2BlockCtx['stroke'](),EARTH_STAGES['forEach'](ad=>{let ae=y(-0x28,ad['t']);p2_drawStageBadge(p2BlockCtx,ae['px'],ae['py'],ad['icon'],ad['label'],'#3b82f6','left');}),DRAGON_STAGES['forEach'](ad=>{let ae=y(0x28,ad['t']);p2_drawStageBadge(p2BlockCtx,ae['px'],ae['py'],ad['icon'],ad['label'],'#10b981','right');});const V=(ad,ae)=>{p2BlockCtx['strokeStyle']=ae,p2BlockCtx['lineWidth']=0x3,p2BlockCtx['beginPath']();for(let af=m;af<=n;af+=0x1){let ag=c*af+ad/d,ah=y(ag,af);if(af===m)p2BlockCtx['moveTo'](ah['px'],ah['py']);else p2BlockCtx['lineTo'](ah['px'],ah['py']);}p2BlockCtx['stroke']();};V(-0xf,'#ef4444'),V(0x0,'#f59e0b'),V(0xf,'#ef4444');const X=y(0x0,0x0),Y=d*(0xf-0xf*c),Z=-Y,a0=y(Z,Y),a1=d*(0xf+0xf*c),a2=a1,a3=y(a2,a1),a4=0x1e*d,a5=0x1e*d*c,a6=y(a5,a4);p2BlockCtx['strokeStyle']='#eab308',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](X['px'],X['py']),p2BlockCtx['lineTo'](a0['px'],a0['py']),p2BlockCtx['stroke'](),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](X['px'],X['py']),p2BlockCtx['lineTo'](a3['px'],a3['py']),p2BlockCtx['stroke'](),p2BlockCtx['strokeStyle']='#06b6d4',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['setLineDash']([0x5,0x5]),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](a0['px'],a0['py']),p2BlockCtx['lineTo'](a6['px'],a6['py']),p2BlockCtx['stroke'](),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](a3['px'],a3['py']),p2BlockCtx['lineTo'](a6['px'],a6['py']),p2BlockCtx['stroke'](),p2BlockCtx['setLineDash']([]),p2_drawPointMarker(p2BlockCtx,X['px'],X['py'],'⚡\x20발사\x20(t=0)','#eab308','bottom'),p2_drawPointMarker(p2BlockCtx,a0['px'],a0['py'],'💥\x20A\x20(t='['concat'](Y['toFixed'](0x1),')'),'#ef4444','bottom'),p2_drawPointMarker(p2BlockCtx,a3['px'],a3['py'],'💥\x20B\x20(t='['concat'](a1['toFixed'](0x1),')'),'#ef4444','top'),p2_drawPointMarker(p2BlockCtx,a6['px'],a6['py'],'❗\x20인지\x20(t='['concat'](a4['toFixed'](0x1),')'),'#06b6d4','top');const a7=-0x28*c+0xf/d,a8=0x28*c+0xf/d,a9=y(-0x28,a7),aa=y(0x28,a8);p2BlockCtx['strokeStyle']='#ef4444',p2BlockCtx['lineWidth']=0x3,p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](a9['px'],a9['py']),p2BlockCtx['lineTo'](aa['px'],aa['py']),p2BlockCtx['stroke'](),p2_drawPointMarker(p2BlockCtx,a9['px'],a9['py'],'🌋\x20(t='['concat'](a7['toFixed'](0x1),'μs)'),'#f59e0b','top'),p2_drawPointMarker(p2BlockCtx,aa['px'],aa['py'],'👓🐉\x20(t='['concat'](a8['toFixed'](0x1),'μs)'),'#a7f3d0','top'),p2BlockCtx['fillStyle']='#fca5a5',p2BlockCtx['font']='bold\x2013px\x20Jua',p2BlockCtx['textAlign']='left',p2BlockCtx['fillText']('⚡\x20빨강이\x20동시성선\x20(기울기\x20v)',aa['px']+0xa,aa['py']+0x4);let ab=y(-0x37,f),ac=y(0x37,f);p2BlockCtx['strokeStyle']='#3b82f6',p2BlockCtx['lineWidth']=0x2,p2BlockCtx['setLineDash']([0x6,0x4]),p2BlockCtx['beginPath'](),p2BlockCtx['moveTo'](ab['px'],ab['py']),p2BlockCtx['lineTo'](ac['px'],ac['py']),p2BlockCtx['stroke'](),p2BlockCtx['setLineDash']([]);}}function p2_drawStageBadge(a,b,c,d,e,f,g){a['save'](),a['font']='18px\x20sans-serif',a['textAlign']='center',a['textBaseline']='middle';let h=g==='left'?b-0x16:b+0x16;a['fillText'](d,h,c),a['fillStyle']='#cbd5e1',a['font']='12px\x20Jua',a['textAlign']=g==='left'?'right':'left';let i=g==='left'?h-0x10:h+0x10;a['fillText'](e,i,c),a['restore']();}function p2_drawPointMarker(a,b,c,d,e,f='top'){a['save'](),a['fillStyle']=e,a['beginPath'](),a['arc'](b,c,0x6,0x0,Math['PI']*0x2),a['fill'](),a['strokeStyle']='#ffffff',a['lineWidth']=0x2,a['stroke'](),a['fillStyle']='#ffffff',a['font']='bold\x2013px\x20Jua',a['textAlign']='center';let g=f==='top'?-0xa:0x12;a['fillText'](d,b,c+g),a['restore']();}const appContainer=document['getElementById']('app-container'),btnRecordMode=document['getElementById']('btn-record-mode');async function toggleRecordingMode(){try{!document['fullscreenElement']?await appContainer['requestFullscreen']():await document['exitFullscreen']();}catch(a){console['error']('Fullscreen\x20error:',a);}}btnRecordMode['addEventListener']('click',toggleRecordingMode),document['addEventListener']('fullscreenchange',()=>{const a=!!document['fullscreenElement'];document['body']['classList']['toggle']('recording-mode',a),btnRecordMode['textContent']=a?'⛶\x20녹화\x20모드\x20종료':'🎥\x20녹화\x20모드',requestAnimationFrame(()=>{if(typeof resizeCanvas==='function')resizeCanvas();if(typeof p2_resizeCanvases==='function')p2_resizeCanvases();if(typeof p2_render==='function')p2_render();});}),window['addEventListener']('load',()=>{calculatePhysics(),p2_calculatePhysics(),resizeCanvas(),resetSim(),!animId&&(animId=requestAnimationFrame(loop));});</script>
+</body>
+</html>
