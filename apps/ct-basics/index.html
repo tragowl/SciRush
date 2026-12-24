@@ -7,161 +7,19 @@
 -->
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>CT 영상분석 기초 | 과학뽕 LAB</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Inter:wght@400;600;700;900&display=swap');
-        
-        :root {
-            --bg-main: #f8fafc;
-            --cell-size: clamp(38px, 9vw, 50px);
-            --grid-gap: 8px;
-        }
-
-        html, body {
-            height: 100dvh; margin: 0; padding: 0; overflow: hidden;
-            background-color: var(--bg-main);
-            touch-action: none;
-            color: #0f172a; font-family: 'Inter', sans-serif;
-        }
-
-        .app-header {
-            position: fixed; top: var(--gp-bar-h, 0px); left: 0; right: 0; height: 56px;
-            padding: 0 16px; background: rgba(255,255,255,0.98); 
-            backdrop-filter: blur(10px); border-bottom: 2px solid #e2e8f0;
-            display: flex; justify-content: flex-end; align-items: center; z-index: 2000;
-        }
-
-        .control-tower {
-            position: fixed; top: calc(72px + var(--gp-bar-h, 0px)); left: 12px; 
-            display: flex; flex-direction: column; gap: 10px; z-index: 2000;
-        }
-
-        .control-btn {
-            width: 52px; height: 52px; border-radius: 14px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: white; border: 2px solid #e2e8f0;
-            box-shadow: 0 4px 0px #e2e8f0;
-            transition: all 0.1s; cursor: pointer;
-        }
-        .control-btn:active { transform: translateY(2px); box-shadow: 0 1px 0px #e2e8f0; }
-        .control-btn.primary { background: #2563eb; border-color: #1d4ed8; color: white; box-shadow: 0 4px 0px #1d4ed8; }
-        .control-btn.next-step { background: #0f172a; border-color: #000; color: white; height: 64px; box-shadow: 0 4px 0px #000; }
-        .control-btn.disabled { opacity: 0.3; filter: grayscale(1); pointer-events: none; }
-        .control-btn span { font-size: 8px; font-weight: 800; margin-top: 2px; text-transform: uppercase; }
-
-        .main-body { 
-            height: calc(100dvh - var(--gp-bar-h, 0px)); width: 100vw; position: relative; overflow: hidden;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-
-        #interaction-layer {
-            position: absolute; width: 100%; height: 100%;
-            display: flex; align-items: center; justify-content: center;
-            transform-origin: center center; will-change: transform;
-        }
-
-        .grid-container {
-            display: grid; grid-template-columns: repeat(4, var(--cell-size));
-            grid-template-rows: repeat(4, var(--cell-size));
-            gap: var(--grid-gap); padding: 14px; background: #fff; border-radius: 20px;
-            border: 2px solid #e2e8f0; box-shadow: 0 15px 30px -5px rgba(0,0,0,0.08);
-        }
-        .grid-container.waiting { opacity: 0.5; }
-
-        .data-cell { 
-            background: #f8fafc; border-radius: 10px; display: flex; align-items: center; 
-            justify-content: center; border: 1.5px solid #e2e8f0; width: var(--cell-size); height: var(--cell-size);
-        }
-        
-        .data-cell input {
-            width: 100%; height: 100%; background: transparent; text-align: center; 
-            font-size: 22px; font-weight: 800; color: #1e293b; outline: none; border: none; font-family: 'JetBrains Mono';
-        }
-
-        /* Scan Line Styles with Animations */
-        .theme-0 { --theme-color: #0ea5e9; }
-        .theme-45 { --theme-color: #ec4899; }
-        .theme-90 { --theme-color: #10b981; }
-        .theme-135 { --theme-color: #f59e0b; }
-
-        .scan-line {
-            stroke: var(--theme-color);
-            stroke-width: 1.5;
-            opacity: 0.12;
-            transition: stroke-width 1s ease-out, opacity 1s ease-out;
-            stroke-linecap: round;
-        }
-
-        .scan-line.newly-active {
-            stroke-width: 6;
-            opacity: 0.8;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-            animation: beamDraw 0.6s ease-out forwards;
-        }
-
-        @keyframes beamDraw {
-            to { stroke-dashoffset: 0; }
-        }
-
-        .sensor {
-            position: absolute; width: 42px; height: 42px; 
-            border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 500; transform: translate(-50%, -50%); border: 3px solid var(--theme-color);
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
-        }
-        .sensor.correct { background-color: var(--theme-color); box-shadow: 0 0 15px var(--theme-color); color: white; scale: 1.05; }
-        .sensor.wrong { background-color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.12); color: var(--theme-color); }
-        .sensor .t-val { font-size: 12px; font-weight: 900; line-height: 1; }
-        .sensor .c-val { font-size: 11px; font-weight: 800; width: 85%; text-align: center; margin-top: 2px; padding-top: 1px; border-top: 1.5px solid currentColor; }
-
-        .guide-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
-
-        .bottom-question {
-            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px);
-            padding: 12px 24px; border-radius: 100px; border: 2px solid #e2e8f0;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); z-index: 1500;
-            pointer-events: none; text-align: center;
-        }
-
-        #report-overlay {
-            position: fixed; inset: 0; background: #ffffff; z-index: 3000;
-            display: none; flex-direction: column; overflow-y: auto; padding: 24px 16px;
-        }
-
-        .report-section-title {
-            font-size: 11px; font-weight: 900; color: #94a3b8; text-transform: uppercase;
-            letter-spacing: 0.1em; margin-bottom: 12px; display: block; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;
-        }
-
-        .step-compare-card {
-            background: #f8fafc; border-radius: 20px; padding: 18px; border: 1.5px solid #e2e8f0; margin-bottom: 16px;
-        }
-
-        /* Heatmap Styles */
-        .hm-0 { background-color: #f0fdf4; border-color: #22c55e; color: #166534; } 
-        .hm-1 { background-color: #fffbeb; border-color: #f59e0b; color: #92400e; }
-        .hm-2 { background-color: #fff7ed; border-color: #f97316; color: #9a3412; }
-        .hm-3 { background-color: #fef2f2; border-color: #ef4444; color: #991b1b; }
-
-        .theory-card { background: #f1f5f9; border-radius: 24px; padding: 24px; margin-top: 32px; }
-        .theory-item { margin-bottom: 20px; }
-        .theory-item h4 { font-weight: 900; color: #1e293b; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-        .theory-item p { font-size: 13px; color: #475569; line-height: 1.6; word-break: keep-all; }
-        .theory-item .relation { font-size: 12px; font-weight: 700; color: #2563eb; margin-top: 6px; display: block; }
-    </style>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="css/style.css">
 
     
     <meta name="gp-app" content="ct-basics">
-    <meta name="description" content="데이터 격자 분석과 히트맵 시각화를 통해 CT 이미지 데이터의 기본 구조와 행렬 처리를 학습합니다.">
+    <meta name="description" content="X선이 지나간 길의 합만 보고 몸속 단면을 맞혀 봅니다. 네 방향의 합을 견주며 CT가 그림을 만드는 원리를 손으로 익힙니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
     <meta property="og:title" content="CT 영상분석 기초 | 과학뽕 LAB">
-    <meta property="og:description" content="데이터 격자 분석과 히트맵 시각화를 통해 CT 이미지 데이터의 기본 구조와 행렬 처리를 학습합니다.">
+    <meta property="og:description" content="X선이 지나간 길의 합만 보고 몸속 단면을 맞혀 봅니다. 네 방향의 합을 견주며 CT가 그림을 만드는 원리를 손으로 익힙니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/ct-basics/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
     <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
@@ -171,136 +29,18 @@
     
 </head>
 <body>
-
-    <header class="app-header">
-        <div class="flex gap-4 items-center">
-            <div class="flex flex-col items-end">
-                <span class="text-[8px] font-black text-slate-400 uppercase leading-none mb-1">Elapsed</span>
-                <span id="timer-val" class="text-sm font-black font-mono leading-none">00:00</span>
-            </div>
-            <div class="flex flex-col items-end">
-                <span class="text-[8px] font-black text-slate-400 uppercase leading-none mb-1">Accuracy</span>
-                <span id="error-val" class="text-sm font-black text-blue-600 leading-none">0%</span>
-            </div>
-        </div>
-    </header>
-
-    <div class="control-tower">
-        <div id="btn-random" onclick="generateRandomData()" class="control-btn" title="새로운 환자 데이터">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-            <span>New</span>
-        </div>
-        <div id="btn-peek" class="control-btn disabled" title="정답 데이터 확인"
-            onmousedown="peekAnswer(true)" onmouseup="peekAnswer(false)" 
-            ontouchstart="peekAnswer(true)" ontouchend="peekAnswer(false)">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>Peek</span>
-        </div>
-        <div id="btn-start" onclick="startScan()" class="control-btn primary disabled" title="CT 스캐닝 시작">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m12 19 7-7-7-7"/><path d="M5 12h14"/></svg>
-            <span>Start</span>
-        </div>
-        <div id="btn-next" onclick="nextStep()" class="control-btn next-step hidden" title="다음 측정 각도로 이동">
-            <span id="angle-icon-tag" class="text-[10px] font-black px-1.5 py-0.5 bg-white/20 rounded">0°</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m9 18 6-6-6-6"/></svg>
-            <span>Next</span>
-        </div>
-    </div>
-
-    <div class="main-body" id="viewport">
-        <div id="interaction-layer">
-            <svg class="guide-svg" id="guide-layer"></svg>
-            <div id="sensor-layer" class="absolute inset-0 pointer-events-none"></div>
-            <div class="grid-wrapper">
-                <div class="grid-container waiting" id="grid"></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="bottom-question">
-        <span class="text-xs font-black text-slate-800 tracking-tight">Q. 종양의 모양과 위치를 추정해보세요.</span>
-    </div>
-
-    
-    <div id="report-overlay">
-        <div class="max-w-xl mx-auto w-full pb-20">
-            <div class="text-center mb-10 mt-6">
-                <span class="text-[10px] font-black text-blue-500 tracking-[0.3em] uppercase">Final Analysis</span>
-                <h2 class="text-4xl font-black italic text-slate-900 tracking-tighter mt-1">DIAGNOSIS REPORT</h2>
-                <div id="final-accuracy" class="text-7xl font-black text-blue-600 mt-4">0%</div>
-                <div class="flex justify-center gap-6 mt-6">
-                    <div class="text-center">
-                        <p class="text-[9px] font-bold text-slate-400 uppercase">Duration</p>
-                        <p id="final-time" class="text-sm font-black text-slate-700 font-mono">00:00</p>
-                    </div>
-                    <div class="h-8 w-[1px] bg-slate-200"></div>
-                    <div class="text-center">
-                        <p class="text-[9px] font-bold text-slate-400 uppercase">Status</p>
-                        <p class="text-sm font-black text-slate-700 uppercase">Analysis Complete</p>
-                    </div>
-                </div>
-            </div>
-
-            
-            <div class="bg-slate-50 rounded-3xl p-6 mb-10 border-2 border-slate-100">
-                <div class="flex justify-between items-end mb-4">
-                    <span class="report-section-title mb-0">Final Reconstruction Heatmap</span>
-                    <div class="flex gap-2">
-                        <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-500"></div><span class="text-[8px] font-bold text-slate-400">Match</span></div>
-                        <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-red-500"></div><span class="text-[8px] font-bold text-slate-400">Error</span></div>
-                    </div>
-                </div>
-                <div class="flex justify-between gap-4 items-center">
-                    <div class="flex-1 flex flex-col items-center">
-                        <span class="text-[9px] font-black text-slate-500 mb-3 uppercase">Actual Data</span>
-                        <div id="mini-target-grid" class="grid grid-cols-4 gap-2 w-full max-w-[160px]"></div>
-                    </div>
-                    <div class="w-8 flex justify-center opacity-20">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg>
-                    </div>
-                    <div class="flex-1 flex flex-col items-center">
-                        <span class="text-[9px] font-black text-blue-600 mb-3 uppercase">Your Result</span>
-                        <div id="mini-user-grid" class="grid grid-cols-4 gap-2 w-full max-w-[160px]"></div>
-                    </div>
-                </div>
-            </div>
-
-            <span class="report-section-title">Evolutionary Step Analysis</span>
-            <div id="history-container" class="space-y-6"></div>
-
-            <div class="theory-card shadow-inner">
-                <span class="report-section-title" style="color:#64748b; border-bottom-color: #cbd5e1;">CT Reconstruction Principles</span>
-                <div class="theory-item">
-                    <h4>
-                        <svg class="text-blue-500" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/></svg>
-                        1. CT의 다중 빔 스캔 구조 (Multi-beam)
-                    </h4>
-                    <p>실제 CT 장비는 X-선 발생 장치와 검출기(Sensor)가 한 쌍이 되어 움직이며 신체를 투과하는 X-선 다발의 감쇠량을 측정합니다.</p>
-                </div>
-                <div class="theory-item">
-                    <h4>
-                        <svg class="text-blue-500" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
-                        2. 회전하며 투과도 측정 (Rotation)
-                    </h4>
-                    <p>단면 정보를 정확히 얻기 위해 CT는 장치 전체가 신체 주위를 360도 회전하며 수많은 각도에서 데이터를 입체적으로 수집합니다.</p>
-                </div>
-                <div class="theory-item">
-                    <h4>
-                        <svg class="text-blue-500" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-                        3. 정보 종합 및 역투영 (Back-projection)
-                    </h4>
-                    <p> 각 각도에서 측정된 합산 데이터는, 해당 방향의 직선 경로를 따라 격자판 전체에 다시 분산(역투영)됩니다.
-이 과정을 여러 각도에 대해 반복하면, 서로 다른 방향의 정보가 중첩되는 영역이 형성되며,
-이러한 중첩이 강하게 나타나는 위치가 고밀도 구조(예: 종양)가 존재할 가능성이 높은 영역으로 해석됩니다. </p>
-                </div>
-            </div>
-
-            <div class="mt-8">
-                <button onclick="location.reload()" class="w-full py-5 bg-slate-900 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl active:scale-[0.98] transition-transform">Start New Diagnosis</button>
-            </div>
-        </div>
-    </div>
-
-    <script>const GRID_SIZE=0x4;let currentStep=0x0,gridData=Array(GRID_SIZE)['fill']()['map'](()=>Array(GRID_SIZE)['fill'](0x0)),targetData=null,timerInterval,startTime,stepHistory=[],scale=0x1,posX=0x0,posY=0x0,touchMode='none',startDist=0x0,startX=0x0,startY=0x0;const interactionLayer=document['getElementById']('interaction-layer'),viewport=document['getElementById']('viewport');function updateTransform(){interactionLayer['style']['transform']='translate('['concat'](posX,'px,\x20')['concat'](posY,'px)\x20scale(')['concat'](scale,')');}viewport['addEventListener']('touchstart',a=>{if(a['target']['tagName']==='INPUT'||a['target']['closest']('.control-btn'))return;if(a['touches']['length']===0x1)touchMode='pan',startX=a['touches'][0x0]['clientX']-posX,startY=a['touches'][0x0]['clientY']-posY;else a['touches']['length']===0x2&&(touchMode='zoom',startDist=Math['hypot'](a['touches'][0x0]['clientX']-a['touches'][0x1]['clientX'],a['touches'][0x0]['clientY']-a['touches'][0x1]['clientY']));}),viewport['addEventListener']('touchmove',a=>{if(touchMode==='none')return;a['preventDefault']();if(touchMode==='pan'&&a['touches']['length']===0x1)posX=a['touches'][0x0]['clientX']-startX,posY=a['touches'][0x0]['clientY']-startY;else{if(touchMode==='zoom'&&a['touches']['length']===0x2){const b=Math['hypot'](a['touches'][0x0]['clientX']-a['touches'][0x1]['clientX'],a['touches'][0x0]['clientY']-a['touches'][0x1]['clientY']);scale=Math['min'](Math['max'](0.5,scale*(b/startDist)),0x3),startDist=b;}}updateTransform();}),viewport['addEventListener']('touchend',()=>{touchMode='none';});function init(){const a=document['getElementById']('grid');a['innerHTML']='';for(let b=0x0;b<GRID_SIZE;b++){for(let d=0x0;d<GRID_SIZE;d++){const e=document['createElement']('div');e['className']='data-cell';const f=document['createElement']('input');f['type']='number',f['id']='in-'['concat'](b,'-')['concat'](d),f['inputMode']='numeric',f['oninput']=g=>{gridData[b][d]=parseInt(g['target']['value'])||0x0,renderUI(![]),updateMetrics();},e['appendChild'](f),a['appendChild'](e);}}}function generateRandomData(){targetData=Array(GRID_SIZE)['fill']()['map'](()=>Array(GRID_SIZE)['fill'](0x0)['map'](()=>Math['floor'](Math['random']()*0x4)+0x1));const a=[[0x1,0x1],[0x1,0x2],[0x2,0x1],[0x2,0x2]],b=[];while(b['length']<0x3){const d=Math['floor'](Math['random']()*0x4);if(!b['includes'](d))b['push'](d);}b['forEach'](e=>{const [f,g]=a[e];targetData[f][g]=Math['floor'](Math['random']()*0x3)+0x7;}),document['getElementById']('grid')['classList']['remove']('waiting');for(let e=0x0;e<GRID_SIZE;e++)for(let f=0x0;f<GRID_SIZE;f++){const g=document['getElementById']('in-'['concat'](e,'-')['concat'](f));g['value']='',g['placeholder']='?',gridData[e][f]=0x0;}document['getElementById']('btn-peek')['classList']['remove']('disabled'),document['getElementById']('btn-start')['classList']['remove']('disabled');}function peekAnswer(a){if(!targetData)return;for(let b=0x0;b<GRID_SIZE;b++)for(let d=0x0;d<GRID_SIZE;d++){const e=document['getElementById']('in-'['concat'](b,'-')['concat'](d));a?(e['dataset']['oldVal']=e['value'],e['value']=targetData[b][d],e['style']['color']='#2563eb'):(e['value']=e['dataset']['oldVal']||'',e['style']['color']='#1e293b');}}function startScan(){currentStep=0x1,document['getElementById']('btn-random')['classList']['add']('hidden'),document['getElementById']('btn-start')['classList']['add']('hidden'),document['getElementById']('btn-next')['classList']['remove']('hidden'),startTime=Date['now'](),timerInterval=setInterval(()=>{const a=Math['floor']((Date['now']()-startTime)/0x3e8);document['getElementById']('timer-val')['innerText']=''['concat'](Math['floor'](a/0x3c)['toString']()['padStart'](0x2,'0'),':')['concat']((a%0x3c)['toString']()['padStart'](0x2,'0'));},0x3e8),renderUI(!![]);}function nextStep(){const a=calculateMetrics(gridData);stepHistory['push']({'angle':['0°','45°','90°','135°'][currentStep-0x1],'accuracy':a['accuracy'],'data':gridData['map'](b=>[...b])}),currentStep<0x4?(currentStep++,renderUI(!![])):showFinalReport();}function getPathIndices(b){if(b===0x0)return[[{'r':0x3,'c':0x0},{'r':0x0,'c':0x0}],[{'r':0x3,'c':0x1},{'r':0x0,'c':0x1}],[{'r':0x3,'c':0x2},{'r':0x0,'c':0x2}],[{'r':0x3,'c':0x3},{'r':0x0,'c':0x3}]];if(b===0x5a)return[[{'r':0x0,'c':0x0},{'r':0x0,'c':0x3}],[{'r':0x1,'c':0x0},{'r':0x1,'c':0x3}],[{'r':0x2,'c':0x0},{'r':0x2,'c':0x3}],[{'r':0x3,'c':0x0},{'r':0x3,'c':0x3}]];if(b===0x2d)return[[{'r':0x1,'c':0x0},{'r':0x0,'c':0x1}],[{'r':0x2,'c':0x0},{'r':0x1,'c':0x1},{'r':0x0,'c':0x2}],[{'r':0x3,'c':0x1},{'r':0x2,'c':0x2},{'r':0x1,'c':0x3}],[{'r':0x3,'c':0x2},{'r':0x2,'c':0x3}]];if(b===0x87)return[[{'r':0x2,'c':0x0},{'r':0x3,'c':0x1}],[{'r':0x1,'c':0x0},{'r':0x2,'c':0x1},{'r':0x3,'c':0x2}],[{'r':0x0,'c':0x1},{'r':0x1,'c':0x2},{'r':0x2,'c':0x3}],[{'r':0x0,'c':0x2},{'r':0x1,'c':0x3}]];return[];}function getProj(a){const b={'d0':[0x0,0x0,0x0,0x0],'d45':[0x0,0x0,0x0,0x0],'d90':[0x0,0x0,0x0,0x0],'d135':[0x0,0x0,0x0,0x0]};if(!a)return b;for(let e=0x0;e<0x4;e++)for(let f=0x0;f<0x4;f++){const g=parseInt(a[e][f])||0x0;b['d0'][f]+=g,b['d90'][e]+=g;}return b['d45'][0x0]=(parseInt(a[0x1][0x0])||0x0)+(parseInt(a[0x0][0x1])||0x0),b['d45'][0x1]=(parseInt(a[0x2][0x0])||0x0)+(parseInt(a[0x1][0x1])||0x0)+(parseInt(a[0x0][0x2])||0x0),b['d45'][0x2]=(parseInt(a[0x3][0x1])||0x0)+(parseInt(a[0x2][0x2])||0x0)+(parseInt(a[0x1][0x3])||0x0),b['d45'][0x3]=(parseInt(a[0x3][0x2])||0x0)+(parseInt(a[0x2][0x3])||0x0),b['d135'][0x0]=(parseInt(a[0x2][0x0])||0x0)+(parseInt(a[0x3][0x1])||0x0),b['d135'][0x1]=(parseInt(a[0x1][0x0])||0x0)+(parseInt(a[0x2][0x1])||0x0)+(parseInt(a[0x3][0x2])||0x0),b['d135'][0x2]=(parseInt(a[0x0][0x1])||0x0)+(parseInt(a[0x1][0x2])||0x0)+(parseInt(a[0x2][0x3])||0x0),b['d135'][0x3]=(parseInt(a[0x0][0x2])||0x0)+(parseInt(a[0x1][0x3])||0x0),b;}function renderUI(a){const b=document['getElementById']('sensor-layer'),c=document['getElementById']('guide-layer');b['innerHTML']='';if(a)c['innerHTML']='';if(currentStep===0x0)return;const d=interactionLayer['getBoundingClientRect']();document['getElementById']('angle-icon-tag')['innerText']=['0°','45°','90°','135°'][currentStep-0x1];const e=getProj(gridData),f=getProj(targetData),g=(h,i)=>{const j=document['getElementById']('in-'['concat'](h,'-')['concat'](i))['parentElement'],k=j['getBoundingClientRect']();return{'x':(k['left']-d['left'])/scale+k['width']/0x2/scale,'y':(k['top']-d['top'])/scale+k['height']/0x2/scale};};for(let h=0x1;h<=currentStep;h++){let i=[0x0,0x2d,0x5a,0x87][h-0x1],j=['theme-0','theme-45','theme-90','theme-135'][h-0x1],k=[e['d0'],e['d45'],e['d90'],e['d135']][h-0x1],l=[f['d0'],f['d45'],f['d90'],f['d135']][h-0x1],m=getPathIndices(i);m['forEach']((n,o)=>{const p=g(n[0x0]['r'],n[0x0]['c']),q=g(n[n['length']-0x1]['r'],n[n['length']-0x1]['c']);let r=(i-0x5a)*(Math['PI']/0xb4);if(i===0x0)r=-Math['PI']/0x2;let t=Math['cos'](r),u=Math['sin'](r);const v=0xa0,w=0x20,x=p['x']-t*v,y=p['y']-u*v,z=q['x']+t*v,A=q['y']+u*v;if(a){const D=document['createElementNS']('http://www.w3.org/2000/svg','line');D['setAttribute']('x1',x),D['setAttribute']('y1',y),D['setAttribute']('x2',z),D['setAttribute']('y2',A);const E=h===currentStep;D['setAttribute']('class','scan-line\x20'['concat'](j,'\x20')['concat'](E?'newly-active':'')),E&&setTimeout(()=>{D['classList']['remove']('newly-active');},0x3e8),c['appendChild'](D);}const B=document['createElement']('div'),C=k[o]===l[o];B['className']='sensor\x20'['concat'](j,'\x20')['concat'](C?'correct':'wrong'),B['style']['left']=''['concat'](z+t*w,'px'),B['style']['top']=''['concat'](A+u*w,'px'),B['innerHTML']='<span\x20class=\x22t-val\x22>'['concat'](l[o],'</span><span\x20class=\x22c-val\x22>')['concat'](k[o],'</span>'),a&&h===currentStep&&(B['style']['opacity']='0',B['style']['transform']='translate(-50%,\x20-50%)\x20scale(0.5)',setTimeout(()=>{B['style']['opacity']='1',B['style']['transform']='translate(-50%,\x20-50%)\x20scale(1)';},0x190)),b['appendChild'](B);});}}function calculateMetrics(a){let b=0x0,d=0x0;if(!targetData)return{'accuracy':'0'};for(let e=0x0;e<0x4;e++)for(let f=0x0;f<0x4;f++){b+=Math['abs']((a[e][f]||0x0)-targetData[e][f]),d+=targetData[e][f];}return{'accuracy':Math['max'](0x0,0x64-b/d*0x64)['toFixed'](0x1)};}function updateMetrics(){if(!targetData)return;document['getElementById']('error-val')['innerText']=calculateMetrics(gridData)['accuracy']+'%';}function showFinalReport(){clearInterval(timerInterval),document['getElementById']('final-accuracy')['innerText']=calculateMetrics(gridData)['accuracy']+'%',document['getElementById']('final-time')['innerText']=document['getElementById']('timer-val')['innerText'],createSimpleGrid('mini-target-grid',targetData),createHeatmapGrid('mini-user-grid',gridData);const a=document['getElementById']('history-container');a['innerHTML']='',stepHistory['forEach']((b,c)=>{const d=document['createElement']('div');d['className']='step-compare-card';const e=['#0ea5e9','#ec4899','#10b981','#f59e0b'][c];d['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20justify-between\x20items-center\x20mb-4\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20items-center\x20gap-2\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22w-2\x20h-6\x20rounded-full\x22\x20style=\x22background:\x20'['concat'](e,'\x22></span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-xs\x20font-black\x20text-slate-800\x20uppercase\x20tracking-wider\x22>Step\x20')['concat'](c+0x1,':\x20')['concat'](b['angle'],'\x20Projection</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-xs\x20font-black\x20px-2\x20py-1\x20bg-white\x20border\x20border-slate-200\x20rounded-lg\x20text-slate-600\x22>')['concat'](b['accuracy'],'%\x20Match</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20justify-between\x20gap-4\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex-1\x20flex\x20flex-col\x20items-center\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-[8px]\x20font-bold\x20text-slate-400\x20mb-2\x20uppercase\x22>Actual</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22grid\x20grid-cols-4\x20gap-1.5\x20w-full\x22\x20id=\x22hist-target-')['concat'](c,'\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex-1\x20flex\x20flex-col\x20items-center\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-[8px]\x20font-bold\x20text-slate-400\x20mb-2\x20uppercase\x22>Your\x20Guess</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22grid\x20grid-cols-4\x20gap-1.5\x20w-full\x22\x20id=\x22hist-user-')['concat'](c,'\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'),a['appendChild'](d),createSimpleStepGrid('hist-target-'['concat'](c),targetData,!![]),createSimpleStepGrid('hist-user-'['concat'](c),b['data'],![]);}),document['getElementById']('report-overlay')['style']['display']='flex';}function createSimpleGrid(a,b){const e=document['getElementById'](a);e['innerHTML']='';for(let f=0x0;f<0x4;f++)for(let g=0x0;g<0x4;g++){const h=document['createElement']('div');h['className']='aspect-square\x20border\x20border-slate-200\x20rounded-md\x20flex\x20items-center\x20justify-center\x20font-bold\x20text-xs\x20bg-slate-100\x20text-slate-600',h['innerText']=b[f][g]||0x0,e['appendChild'](h);}}function createHeatmapGrid(a,b){const e=document['getElementById'](a);e['innerHTML']='';for(let f=0x0;f<0x4;f++)for(let g=0x0;g<0x4;g++){const h=document['createElement']('div'),i=b[f][g]||0x0,j=targetData[f][g],k=Math['abs'](i-j);let l=k===0x0?'hm-0':k===0x1?'hm-1':k===0x2?'hm-2':'hm-3';h['className']='aspect-square\x20border-2\x20rounded-lg\x20flex\x20items-center\x20justify-center\x20font-black\x20text-sm\x20font-mono\x20'['concat'](l),h['innerText']=i,e['appendChild'](h);}}function createSimpleStepGrid(a,b,e){const f=document['getElementById'](a);f['innerHTML']='';for(let g=0x0;g<0x4;g++)for(let h=0x0;h<0x4;h++){const i=document['createElement']('div');i['className']='aspect-square\x20border\x20rounded-md\x20flex\x20items-center\x20justify-center\x20font-black\x20text-[10px]\x20font-mono\x20'['concat'](e?'bg-slate-100\x20border-slate-200\x20text-slate-400':'bg-white\x20border-slate-300\x20text-slate-700'),i['innerText']=b[g][h]||0x0,f['appendChild'](i);}}init();</script>
+<div class="lesson">
+  <div class="top"><ol class="steps" id="steps"></ol><div class="acts"><button class="btn" id="peek" title="누르고 있는 동안만 보입니다">정답 잠깐 보기</button><button class="btn" id="fresh">다른 환자</button></div></div>
+  <div class="work">
+    <aside class="rail" id="rail" aria-live="polite"></aside>
+    <main class="stage" id="stage">
+      <svg id="scan" viewBox="-360 -335 720 670" role="application" aria-label="몸의 단면 16칸과 X선 검출기"></svg>
+      <div class="pad" id="pad" aria-label="숫자 넣기"></div>
+      <div class="done" id="done" hidden></div>
+    </main>
+  </div>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

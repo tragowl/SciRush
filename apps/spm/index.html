@@ -7,41 +7,19 @@
 -->
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>SPM 원리 학습 | 과학뽕 LAB</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <style>
-        /* 커스텀 스크롤바 */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
-        
-        .step-container { display: none; }
-        .step-container.active { display: block; animation: fadeIn 0.5s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
-        /* 2단계 데이터 테이블 입력칸 스타일 */
-        .data-input { 
-            width: 60px; height: 36px; text-align: center; border: 1px solid #e2e8f0; 
-            border-radius: 4px; outline: none; transition: all 0.2s;
-        }
-        .data-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
-    </style>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="css/style.css">
 
     
     <meta name="gp-app" content="spm">
-    <meta name="description" content="주사탐침현미경의 표면 스캔 피드백 원리를 탐구하고, 스캔 데이터를 다양한 3차원 그래프로 시각화합니다.">
+    <meta name="description" content="뾰족한 탐침이 표면을 더듬어 높이를 재는 주사탐침현미경의 원리를 체험합니다. 피드백을 켜고 꺼 보고, 직접 스캔한 값이나 실물 상자를 바늘로 재서 적은 값을 3차원 그래프로 봅니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
     <meta property="og:title" content="SPM 원리 학습 | 과학뽕 LAB">
-    <meta property="og:description" content="주사탐침현미경의 표면 스캔 피드백 원리를 탐구하고, 스캔 데이터를 다양한 3차원 그래프로 시각화합니다.">
+    <meta property="og:description" content="뾰족한 탐침이 표면을 더듬어 높이를 재는 주사탐침현미경의 원리를 체험합니다. 피드백을 켜고 꺼 보고, 직접 스캔한 값이나 실물 상자를 바늘로 재서 적은 값을 3차원 그래프로 봅니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/spm/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
     <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
@@ -50,284 +28,21 @@
     <script src="../../assets/site.js"></script>
     
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
-
-    
-    <header class="bg-blue-600 text-white p-6 shadow-md">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <div>
-                <p class="text-blue-50 text-sm font-medium">주사탐침현미경의 스캔부터 3D 데이터 시각화까지의 과정</p>
-            </div>
-            
-            <div class="flex gap-4 items-center hidden sm:flex">
-                <div class="flex flex-col items-center"><div id="ind-1" class="w-8 h-8 rounded-full bg-white text-blue-600 flex items-center justify-center font-bold">1</div><span class="text-xs mt-1">격자설정</span></div>
-                <div class="w-8 h-0.5 bg-blue-400"></div>
-                <div class="flex flex-col items-center"><div id="ind-2" class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center font-bold">2</div><span class="text-xs mt-1 text-blue-200">데이터입력</span></div>
-                <div class="w-8 h-0.5 bg-blue-400"></div>
-                <div class="flex flex-col items-center"><div id="ind-3" class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center font-bold">3</div><span class="text-xs mt-1 text-blue-200">3D플롯</span></div>
-                <div class="w-8 h-0.5 bg-blue-400"></div>
-                <div class="flex flex-col items-center"><div id="ind-4" class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center font-bold">4</div><span class="text-xs mt-1 text-blue-200">개념학습</span></div>
-            </div>
-        </div>
-    </header>
-
-    
-    <main class="flex-grow p-6 max-w-6xl mx-auto w-full">
-        
-        
-        <div id="step-1" class="step-container active">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                    <h2 class="text-xl font-bold text-slate-700">1단계: 측정 격자(Grid) 크기 설정</h2>
-                </div>
-                
-                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                        <p class="text-slate-600 mb-6 leading-relaxed">
-                            SPM(Scanning Probe Microscopy)은 뾰족한 탐침(Probe)을 이용해 샘플 표면을 X축, Y축으로 미세하게 이동하며 Z축(높이 또는 상호작용력) 데이터를 수집합니다. <br><br>
-                            스캔할 표면을 몇 개의 격자(Grid)로 나누어 측정할지 가로(X)와 세로(Y) 크기를 입력해주세요.
-                        </p>
-                        
-                        <div class="space-y-4 max-w-sm">
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">X축 격자 수 (너비)</label>
-                                <input type="number" id="input-x" value="10" min="3" max="40" class="w-full p-2 border border-slate-300 rounded focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                                <p class="text-xs text-slate-400 mt-1">권장: 5 ~ 30 (최대 40)</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Y축 격자 수 (길이)</label>
-                                <input type="number" id="input-y" value="10" min="3" max="40" class="w-full p-2 border border-slate-300 rounded focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                            </div>
-                        </div>
-                        
-                        <button onclick="goToStep(2)" class="mt-8 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition-colors flex items-center gap-2">
-                            다음 단계로: Z값 입력하기
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </button>
-                    </div>
-                    
-                    
-                    <div class="bg-slate-900 rounded-lg overflow-hidden relative" style="height: 400px;">
-                        <div class="absolute top-4 left-4 bg-black/50 text-white px-3 py-1 rounded-full text-xs font-mono backdrop-blur-sm pointer-events-none z-10">
-                            SPM Scanning Demo (Three.js)
-                        </div>
-                        <div id="spm-canvas-container" class="w-full h-full"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        
-        <div id="step-2" class="step-container">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200">
-                <div class="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-center flex-wrap gap-4">
-                    <h2 class="text-xl font-bold text-slate-700">2단계: Z축 측정 데이터 입력</h2>
-                    <div class="flex gap-2">
-                        <button onclick="generateSampleData('gaussian')" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded hover:bg-indigo-100 text-sm font-medium transition">
-                            🏔️ 가우시안 (언덕)
-                        </button>
-                        <button onclick="generateSampleData('wave')" class="px-3 py-1.5 bg-teal-50 text-teal-700 border border-teal-200 rounded hover:bg-teal-100 text-sm font-medium transition">
-                            🌊 파동 형태
-                        </button>
-                        <button onclick="generateSampleData('random')" class="px-3 py-1.5 bg-orange-50 text-orange-700 border border-orange-200 rounded hover:bg-orange-100 text-sm font-medium transition">
-                            🎲 무작위 거칠기
-                        </button>
-                        <button onclick="generateSampleData('flat')" class="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 rounded hover:bg-slate-200 text-sm font-medium transition">
-                            ➖ 평면 초기화
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="p-6">
-                    <p class="text-slate-600 mb-4 text-sm">
-                        설정된 <span id="grid-size-display" class="font-bold text-blue-600">0x0</span> 격자에 해당하는 각 포인트의 높이(Z) 값을 입력합니다. <br>
-                        상단 버튼을 눌러 샘플 데이터를 자동으로 채워보세요. 직접 수정도 가능합니다.
-                    </p>
-                    
-                    
-                    <div class="flex gap-2 mb-4">
-                        <button onclick="downloadCSV()" class="px-4 py-2 bg-green-50 text-green-700 border border-green-200 rounded hover:bg-green-100 text-sm font-medium transition flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            엑셀 양식 다운로드 (CSV)
-                        </button>
-                        <label class="px-4 py-2 bg-purple-50 text-purple-700 border border-purple-200 rounded hover:bg-purple-100 text-sm font-medium transition cursor-pointer flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            데이터 파일 업로드 (CSV)
-                            <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="uploadCSV(event)">
-                        </label>
-                    </div>
-                    
-                    <div class="overflow-auto border border-slate-200 rounded-lg bg-slate-50 max-h-[500px] relative">
-                        <table id="data-table" class="mx-auto border-collapse w-full">
-                            
-                        </table>
-                    </div>
-                    
-                    <div class="flex justify-between mt-8">
-                        <button onclick="goToStep(1)" class="px-6 py-3 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold rounded-lg transition-colors">
-                            이전 단계
-                        </button>
-                        <button onclick="goToStep(3)" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition-colors flex items-center gap-2">
-                            3D 플롯 생성하기
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        
-        <div id="step-3" class="step-container">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row h-[700px]">
-                
-                
-                <div class="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 p-6 flex flex-col">
-                    <h2 class="text-lg font-bold text-slate-700 mb-6">3D 플롯 렌더링 옵션</h2>
-                    
-                    <div class="space-y-3 flex-grow">
-                        <button onclick="renderPlot('lines')" class="plot-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 bg-white hover:border-blue-500 hover:text-blue-600 font-medium transition active-plot">
-                            〰️ 스캔 라인 (X-axis)
-                        </button>
-                        <button onclick="renderPlot('surface')" class="plot-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 bg-white hover:border-blue-500 hover:text-blue-600 font-medium transition">
-                            🗺️ 표면 렌더링 (Surf)
-                        </button>
-                        <button onclick="renderPlot('contour')" class="plot-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 bg-white hover:border-blue-500 hover:text-blue-600 font-medium transition">
-                            🧭 3D 등고선 맵 (Contour)
-                        </button>
-                        <button onclick="renderPlot('bar')" class="plot-btn w-full text-left px-4 py-3 rounded-lg border border-slate-200 bg-white hover:border-blue-500 hover:text-blue-600 font-medium transition">
-                            📊 3차원 히스토그램 (3D Bar)
-                        </button>
-                    </div>
-                    
-                    <div class="mt-auto space-y-3 pt-6 border-t border-slate-200">
-                        <button onclick="goToStep(4)" class="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm font-bold transition flex justify-center items-center gap-2">
-                            4단계: 원리 학습하기
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </button>
-                        <div class="flex gap-2">
-                            <button onclick="goToStep(2)" class="w-1/2 px-2 py-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded shadow-sm text-xs font-medium transition">
-                                데이터 수정
-                            </button>
-                            <button onclick="location.reload()" class="w-1/2 px-2 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded shadow-sm text-xs font-medium transition">
-                                처음부터
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                
-                
-                <div class="flex-grow relative bg-white p-4 flex flex-col">
-                    <div id="plot-title" class="text-center font-bold text-lg text-slate-700 mb-2">3D 표면 렌더링</div>
-                    <p id="plot-desc" class="text-center text-sm text-slate-500 mb-4">측정된 포인트들을 부드러운 곡면으로 연결하여 샘플의 전체적인 표면 형상을 보여줍니다.</p>
-                    <div id="plotly-div" class="flex-grow w-full h-full"></div>
-                </div>
-            </div>
-        </div>
-
-        
-        <div id="step-4" class="step-container">
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                    <h2 class="text-xl font-bold text-slate-700">4단계: SPM 핵심 개념 및 활용 분야</h2>
-                </div>
-                
-                <div class="p-6 md:p-8">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        
-                        <div class="bg-blue-50 rounded-xl p-6 border border-blue-100">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span class="text-2xl">🔬</span>
-                                <h3 class="text-lg font-bold text-blue-900">SPM 이란 무엇인가요?</h3>
-                            </div>
-                            <p class="text-slate-700 text-sm leading-relaxed">
-                                <strong>SPM (Scanning Probe Microscopy, 주사탐침현미경)</strong>은 아주 뾰족한 바늘(탐침, Probe)을 이용하여 시료의 표면을 훑으면서(Scanning) 나노미터(nm) 단위의 미세한 3차원 형상을 측정하는 첨단 현미경입니다. <br><br>
-                                빛이나 전자를 이용하는 일반 현미경과 달리, <strong>물리적인 상호작용</strong>을 직접 측정하므로 진공 상태가 아니어도 측정 가능하며 3차원 높이 데이터를 직접 얻을 수 있습니다.
-                            </p>
-                        </div>
-
-                        
-                        <div class="bg-indigo-50 rounded-xl p-6 border border-indigo-100">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span class="text-2xl">⚙️</span>
-                                <h3 class="text-lg font-bold text-indigo-900">작동 원리 (피드백 루프)</h3>
-                            </div>
-                            <p class="text-slate-700 text-sm leading-relaxed">
-                                1단계에서 보았듯 캔틸레버 끝의 탐침이 표면에 다가가면 원자 간의 힘이 발생하여 캔틸레버가 휘어집니다. <br><br>
-                                <strong>레이저 반사:</strong> 캔틸레버 등에 레이저를 쏘아 반사되는 빛의 위치 변화를 광검출기가 감지합니다.<br>
-                                <strong>피드백 제어:</strong> 휘어짐이 일정하게 유지되도록 Z축(높이) 스캐너를 미세하게 올리고 내립니다. 이 Z축의 이동 기록이 바로 우리가 2단계에서 입력한 <strong>디지털 높이 데이터</strong>가 됩니다.
-                            </p>
-                        </div>
-
-                        
-                        <div class="bg-teal-50 rounded-xl p-6 border border-teal-100">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span class="text-2xl">분류</span>
-                                <h3 class="text-lg font-bold text-teal-900">SPM의 주요 종류</h3>
-                            </div>
-                            <ul class="text-slate-700 text-sm leading-relaxed space-y-3">
-                                <li><strong>AFM (원자힘현미경):</strong> 탐침과 표면 원자 사이의 <em>인력/척력(원자간 힘)</em>을 측정합니다. 전기가 통하지 않는 부도체나 생체 시료도 관찰할 수 있어 가장 널리 쓰입니다.</li>
-                                <li><strong>STM (주사터널링현미경):</strong> 탐침과 표면 사이에 흐르는 미세한 <em>터널링 전류</em>를 측정합니다. 원자 하나하나를 볼 수 있을 정도로 해상도가 높지만, 전기가 통하는 시료에만 쓸 수 있습니다.</li>
-                            </ul>
-                        </div>
-
-                        
-                        <div class="bg-amber-50 rounded-xl p-6 border border-amber-100">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span class="text-2xl">🚀</span>
-                                <h3 class="text-lg font-bold text-amber-900">주요 활용 분야</h3>
-                            </div>
-                            <ul class="text-slate-700 text-sm leading-relaxed list-disc list-inside space-y-2">
-                                <li><strong>반도체 및 디스플레이:</strong> 나노미터 수준의 회로 선폭 측정 및 표면 불량 검사</li>
-                                <li><strong>바이오 및 의학:</strong> DNA 구조, 단백질, 세포의 실시간 3차원 형태 및 기계적 특성 분석</li>
-                                <li><strong>신소재 및 나노기술:</strong> 그래핀, 탄소나노튜브 등 2차원 물질의 두께 및 표면 특성 연구</li>
-                                <li><strong>배터리:</strong> 전극 표면의 실시간 변화 및 거칠기 관찰</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    
-                    <div class="mt-8 bg-slate-100 rounded-xl p-6 border border-slate-200">
-                        <div class="flex items-center gap-3 mb-6">
-                            <span class="text-2xl">📸</span>
-                            <h3 class="text-lg font-bold text-slate-800">실제 SPM 측정 이미지 예시</h3>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 flex flex-col items-center text-center">
-                                <div class="w-full h-40 bg-slate-200 flex items-center justify-center rounded mb-4 text-slate-500 overflow-hidden text-xs px-2 break-keep">
-                                    
-                                </div>
-                                <p class="text-sm font-bold text-slate-700">반도체 나노 패턴 (AFM)</p>
-                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">수 나노미터 수준의 반도체 회로 선폭과 깊이를 3차원 지형도로 측정한 모습</p>
-                            </div>
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 flex flex-col items-center text-center">
-                                <div class="w-full h-40 bg-slate-200 flex items-center justify-center rounded mb-4 text-slate-500 overflow-hidden text-xs px-2 break-keep">
-                                    
-                                </div>
-                                <p class="text-sm font-bold text-slate-700">금(Au) 표면 원자 배열 (STM)</p>
-                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">원자 하나하나가 올록볼록하게 배열된 모습을 직접 관찰한 초고해상도 데이터</p>
-                            </div>
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 flex flex-col items-center text-center">
-                                <div class="w-full h-40 bg-slate-200 flex items-center justify-center rounded mb-4 text-slate-500 overflow-hidden text-xs px-2 break-keep">
-                                    
-                                </div>
-                                <p class="text-sm font-bold text-slate-700">적혈구 세포 표면 (AFM)</p>
-                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">진공이 아닌 일반/액체 환경에서도 생체 세포의 미세한 질감을 손상 없이 측정</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-8 flex justify-center">
-                        <button onclick="goToStep(3)" class="px-6 py-3 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold rounded-lg transition-colors flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                            3D 플롯 다시보기
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+<body>
+<div class="lesson">
+  <div class="top"><ol class="steps" id="steps"></ol></div>
+  <div class="work">
+    <aside class="rail" id="rail"></aside>
+    <main class="stage" id="stage">
+      <section class="pg one" id="p1"><div class="cv"><canvas id="cSide" aria-label="탐침이 표면을 훑는 옆모습"></canvas></div></section>
+      <section class="pg two" id="p2"><div class="d3" id="d3"><canvas id="c3"></canvas><div class="lg" id="lg"></div><div class="rd num" id="rd" hidden></div><div class="hint" id="hint3">끌면 돌아가고, 휠로 가까이 봅니다</div></div>
+        <div class="tb" id="tb"><div class="tbh"><b id="tbt">잰 높이</b><span id="tbn"></span></div><div class="tbw"><table id="tab"></table></div></div></section>
+      <section class="pg art" id="p4"></section>
     </main>
-
-    <script>let currentStep=0x1,gridX=0xa,gridY=0xa,zData=[],currentPlotType='lines';function goToStep(a){document['querySelectorAll']('.step-container')['forEach'](b=>b['classList']['remove']('active')),document['getElementById']('step-'['concat'](a))['classList']['add']('active'),[0x1,0x2,0x3,0x4]['forEach'](b=>{const c=document['getElementById']('ind-'['concat'](b)),d=c['nextElementSibling'];if(b===a)c['className']='w-8\x20h-8\x20rounded-full\x20bg-white\x20text-blue-600\x20flex\x20items-center\x20justify-center\x20font-bold',d['classList']['remove']('text-blue-200'),d['classList']['add']('text-white');else b<a?(c['className']='w-8\x20h-8\x20rounded-full\x20bg-blue-400\x20text-white\x20flex\x20items-center\x20justify-center\x20font-bold',d['classList']['remove']('text-white'),d['classList']['add']('text-blue-200')):(c['className']='w-8\x20h-8\x20rounded-full\x20bg-blue-800\x20text-white\x20flex\x20items-center\x20justify-center\x20font-bold',d['classList']['remove']('text-white'),d['classList']['add']('text-blue-200'));});if(a===0x2)initStep2();else a===0x3&&initStep3();}function initStep2(){gridX=parseInt(document['getElementById']('input-x')['value'])||0xa,gridY=parseInt(document['getElementById']('input-y')['value'])||0xa;if(gridX>0x28)gridX=0x28;if(gridY>0x28)gridY=0x28;document['getElementById']('grid-size-display')['innerText']=''['concat'](gridX,'\x20×\x20')['concat'](gridY),zData['length']!==gridY||zData[0x0]&&zData[0x0]['length']!==gridX?(zData=Array['from']({'length':gridY},()=>Array(gridX)['fill'](0x0)),generateSampleData('gaussian')):renderTable();}function renderTable(){const a=document['getElementById']('data-table');a['innerHTML']='';const b=document['createElement']('thead'),c=document['createElement']('tr'),d=document['createElement']('th');d['className']='bg-slate-200\x20sticky\x20top-0\x20left-0\x20z-20\x20border\x20border-slate-300\x20w-12',c['appendChild'](d);for(let f=0x0;f<gridX;f++){const g=document['createElement']('th');g['className']='text-xs\x20text-slate-600\x20font-bold\x20p-2\x20bg-slate-200\x20border\x20border-slate-300\x20sticky\x20top-0\x20z-10\x20min-w-[60px]',g['innerText']='X'['concat'](f+0x1),c['appendChild'](g);}b['appendChild'](c),a['appendChild'](b);const e=document['createElement']('tbody');for(let h=0x0;h<gridY;h++){const i=document['createElement']('tr'),j=document['createElement']('th');j['className']='text-xs\x20text-slate-600\x20font-bold\x20p-2\x20bg-slate-200\x20border\x20border-slate-300\x20sticky\x20left-0\x20z-10',j['innerText']='Y'['concat'](h+0x1),i['appendChild'](j);for(let k=0x0;k<gridX;k++){const l=document['createElement']('td');l['className']='p-0\x20border\x20border-slate-200\x20bg-white\x20hover:bg-blue-50\x20transition-colors';const m=document['createElement']('input');m['type']='number',m['className']='w-full\x20h-full\x20text-center\x20text-sm\x20p-2\x20outline-none\x20bg-transparent\x20focus:ring-2\x20focus:ring-blue-400\x20focus:bg-blue-50',m['value']=zData[h][k]['toFixed'](0x1),m['step']='0.1',m['dataset']['x']=k,m['dataset']['y']=h,m['addEventListener']('change',n=>{const o=parseFloat(n['target']['value']);zData[n['target']['dataset']['y']][n['target']['dataset']['x']]=isNaN(o)?0x0:o;}),l['appendChild'](m),i['appendChild'](l);}e['appendChild'](i);}a['appendChild'](e);}function downloadCSV(){let a='';for(let f=0x0;f<gridY;f++){let g=zData[f]['join'](',');a+=g+'\x0d\x0a';}const b='\uFEFF',c=new Blob([b+a],{'type':'text/csv;charset=utf-8;'}),d=URL['createObjectURL'](c),e=document['createElement']('a');e['setAttribute']('href',d),e['setAttribute']('download','spm_data_template_'['concat'](gridX,'x')['concat'](gridY,'.csv')),document['body']['appendChild'](e),e['click'](),document['body']['removeChild'](e);}function uploadCSV(a){const b=a['target']['files'][0x0];if(!b)return;const c=new FileReader();c['onload']=function(d){const f=d['target']['result'],g=f['trim']()['split'](/\r\n|\n/);if(g['length']===0x0)return;const h=Math['min'](g['length'],0x28),i=Math['min'](g[0x0]['split'](',')['length'],0x28);let j=[];for(let k=0x0;k<h;k++){const l=g[k]['split'](',');let m=[];for(let n=0x0;n<i;n++){let o=parseFloat(l[n]);m['push'](isNaN(o)?0x0:o);}j['push'](m);}gridY=h,gridX=i,zData=j,document['getElementById']('input-x')['value']=gridX,document['getElementById']('input-y')['value']=gridY,document['getElementById']('grid-size-display')['innerText']=''['concat'](gridX,'\x20×\x20')['concat'](gridY),renderTable(),a['target']['value']='';},c['readAsText'](b);}function generateSampleData(a){for(let b=0x0;b<gridY;b++){for(let c=0x0;c<gridX;c++){let d=0x0;const e=c/(gridX-0x1)*0x2-0x1,f=b/(gridY-0x1)*0x2-0x1;if(a==='gaussian'){const g=e*e+f*f;d=0xf*Math['exp'](-g*0x3);}else{if(a==='wave')d=0x5*Math['sin'](e*Math['PI']*0x2)+0x5*Math['cos'](f*Math['PI']*0x2)+0xa;else{if(a==='random')d=Math['random']()*0xa;else a==='flat'&&(d=0x0);}}zData[b][c]=parseFloat(d['toFixed'](0x1));}}renderTable();}const plotDescriptions={'lines':{'title':'X축\x20스캔\x20라인\x20(Scan\x20Lines)','desc':'SPM\x20탐침이\x20X축\x20방향으로\x20한\x20줄씩\x20스캔하며\x20지나간\x20궤적을\x20개별적인\x20선(Line)으로\x20보여줍니다.\x20실제\x20원시(Raw)\x20측정\x20데이터의\x20형태입니다.'},'surface':{'title':'표면\x20렌더링\x20(Surf\x20Plot)','desc':'측정된\x20포인트들을\x20부드러운\x20곡면으로\x20연결하고\x20높이에\x20따른\x20색상(Colormap)과\x20격자선(Grid)을\x20함께\x20표시하여\x20전체적인\x20표면\x20형상을\x20직관적으로\x20보여줍니다.'},'contour':{'title':'3D\x20등고선\x20맵\x20(Contour\x20Map)','desc':'동일한\x20Z\x20높이를\x20가진\x20지점들을\x20선으로\x20연결하여\x20지형도의\x20등고선처럼\x20표현합니다.\x203차원\x20공간에서\x20높낮이를\x20확인하기\x20좋습니다.'},'bar':{'title':'3차원\x20히스토그램\x20(3D\x20Bar)','desc':'각\x20격자점의\x20측정값을\x20개별적인\x20육면체\x20기둥으로\x20표현하여\x20데이터가\x20디지털\x20격자\x20형태로\x20수집됨을\x20명확히\x20보여줍니다.'}};function initStep3(){renderPlot('lines');}function renderPlot(a){currentPlotType=a,document['querySelectorAll']('.plot-btn')['forEach'](h=>{h['classList']['remove']('border-blue-500','text-blue-600','bg-blue-50','ring-1','ring-blue-500'),h['onclick']['toString']()['includes']('\x27'['concat'](a,'\x27'))&&h['classList']['add']('border-blue-500','text-blue-600','bg-blue-50','ring-1','ring-blue-500');}),document['getElementById']('plot-title')['innerText']=plotDescriptions[a]['title'],document['getElementById']('plot-desc')['innerText']=plotDescriptions[a]['desc'];const b=document['getElementById']('plotly-div');let d=[];const e=Array['from']({'length':gridX},(h,j)=>j),f=Array['from']({'length':gridY},(h,j)=>j),g={'margin':{'l':0x0,'r':0x0,'b':0x0,'t':0x0},'scene':{'xaxis':{'title':'X\x20Axis\x20(스캔\x20방향)'},'yaxis':{'title':'Y\x20Axis\x20(스텝\x20방향)'},'zaxis':{'title':'Z\x20Axis\x20(높이)'},'camera':{'eye':{'x':1.5,'y':1.5,'z':1.2}}},'paper_bgcolor':'rgba(0,0,0,0)','plot_bgcolor':'rgba(0,0,0,0)','autosize':!![]};if(a==='lines'){for(let h=0x0;h<gridY;h++){d['push']({'x':e,'y':Array(gridX)['fill'](h),'z':zData[h],'type':'scatter3d','mode':'lines','line':{'width':0x6,'color':'#10b981'},'name':'Scan\x20Y='['concat'](h)});}g['showlegend']=![];}else{if(a==='surface')d['push']({'z':zData,'x':e,'y':f,'type':'surface','colorscale':'Jet','contours':{'x':{'show':!![],'color':'#000','width':0x4,'highlight':![]},'y':{'show':!![],'color':'#000','width':0x4,'highlight':![]},'z':{'show':![]}}});else{if(a==='contour')d['push']({'z':zData,'x':e,'y':f,'type':'surface','colorscale':'Earth','hidesurface':!![],'contours':{'z':{'show':!![],'usecolormap':!![],'width':0x8,'project':{'z':![]}}}});else{if(a==='bar'){let i=[],j=[],k=[],l=[],m=[],n=[],o=0x0,p=0.4;for(let q=0x0;q<gridY;q++){for(let s=0x0;s<gridX;s++){let t=zData[q][s];if(t===0x0)t=0.01;i['push'](s-p,s+p,s+p,s-p,s-p,s+p,s+p,s-p),j['push'](q-p,q-p,q+p,q+p,q-p,q-p,q+p,q+p),k['push'](0x0,0x0,0x0,0x0,t,t,t,t);let u=o;l['push'](u,u),m['push'](u+0x1,u+0x2),n['push'](u+0x2,u+0x3),l['push'](u+0x4,u+0x4),m['push'](u+0x5,u+0x6),n['push'](u+0x6,u+0x7),l['push'](u,u),m['push'](u+0x1,u+0x5),n['push'](u+0x5,u+0x4),l['push'](u+0x1,u+0x1),m['push'](u+0x2,u+0x6),n['push'](u+0x6,u+0x5),l['push'](u+0x2,u+0x2),m['push'](u+0x3,u+0x7),n['push'](u+0x7,u+0x6),l['push'](u+0x3,u+0x3),m['push'](u+0x0,u+0x4),n['push'](u+0x4,u+0x7),o+=0x8;}}d['push']({'x':i,'y':j,'z':k,'i':l,'j':m,'k':n,'type':'mesh3d','color':'#f59e0b','flatshading':!![],'opacity':0.95});}}}}Plotly['react'](b,d,g,{'responsive':!![]});}let scene,camera,renderer,tipMesh,gridHelper,animationId,scanParams={'x':0x0,'y':0x0,'dir':0x1,'stepReady':![]};function getSurfaceHeight(a,b){const c=a*a+b*b,d=0x2*Math['exp'](-c*0.2),e=0.2*Math['sin'](a*0x3)+0.2*Math['cos'](b*0x3);return d+e;}function initThreeJS(){const a=document['getElementById']('spm-canvas-container');scene=new THREE['Scene'](),scene['background']=new THREE['Color'](0xf172a),camera=new THREE['PerspectiveCamera'](0x2d,a['clientWidth']/a['clientHeight'],0.1,0x3e8),camera['position']['set'](0xf,0xc,0xf),camera['lookAt'](0x0,0x0,0x0),renderer=new THREE['WebGLRenderer']({'antialias':!![]}),renderer['setSize'](a['clientWidth'],a['clientHeight']),a['appendChild'](renderer['domElement']);const b=new THREE['AmbientLight'](0xffffff,0.6);scene['add'](b);const c=new THREE['DirectionalLight'](0xffffff,0.8);c['position']['set'](0xa,0x14,0xa),scene['add'](c);const d=new THREE['PlaneGeometry'](0xa,0xa,0x3c,0x3c),e=d['attributes']['position'];for(let v=0x0;v<e['count'];v++){const w=e['getX'](v),x=e['getY'](v),y=getSurfaceHeight(w,-x);e['setZ'](v,y);}d['computeVertexNormals']();const f=new THREE['MeshPhongMaterial']({'color':0x3b82f6,'wireframe':!![],'side':THREE['DoubleSide']}),g=new THREE['Mesh'](d,f);g['rotation']['x']=-Math['PI']/0x2,scene['add'](g);const h=new THREE['PlaneGeometry'](10.2,10.2),j=new THREE['MeshPhongMaterial']({'color':0x1e293b,'side':THREE['DoubleSide']}),k=new THREE['Mesh'](h,j);k['rotation']['x']=-Math['PI']/0x2,k['position']['y']=-0x1,scene['add'](k);const l=new THREE['Group'](),m=new THREE['ConeGeometry'](0.2,0x1,0x10),n=new THREE['MeshPhongMaterial']({'color':0xfacc15});tipMesh=new THREE['Mesh'](m,n),tipMesh['position']['y']=0.5,tipMesh['rotation']['x']=Math['PI'],l['add'](tipMesh);const o=new THREE['BoxGeometry'](0.6,0.1,0x4),p=new THREE['MeshPhongMaterial']({'color':0x94a3b8}),q=new THREE['Mesh'](o,p);q['position']['set'](0x0,1.05,1.8),l['add'](q);const r=new THREE['LineBasicMaterial']({'color':0xef4444}),s=new THREE['BufferGeometry']()['setFromPoints']([new THREE['Vector3'](0x0,0x5,-0x2),new THREE['Vector3'](0x0,1.1,0x0),new THREE['Vector3'](0x0,0x5,0x2)]),t=new THREE['Line'](s,r);l['add'](t),scene['add'](l),scanParams={'x':-0x5,'y':-0x5,'dir':0x1,'speed':0.05},l['position']['set'](scanParams['x'],0x0,scanParams['y']);function u(){animationId=requestAnimationFrame(u),scanParams['x']+=scanParams['speed']*scanParams['dir'];if(scanParams['x']>0x5)scanParams['x']=0x5,scanParams['dir']=-0x1,scanParams['y']+=0x1;else scanParams['x']<-0x5&&(scanParams['x']=-0x5,scanParams['dir']=0x1,scanParams['y']+=0x1);scanParams['y']>0x5&&(scanParams['y']=-0x5,scanParams['x']=-0x5,scanParams['dir']=0x1);const z=getSurfaceHeight(scanParams['x'],scanParams['y']),A=z+Math['sin'](Date['now']()*0.02)*0.05+0.02;l['position']['set'](scanParams['x'],A,scanParams['y']),renderer['render'](scene,camera);}u(),window['addEventListener']('resize',()=>{document['getElementById']('step-1')['classList']['contains']('active')&&(camera['aspect']=a['clientWidth']/a['clientHeight'],camera['updateProjectionMatrix'](),renderer['setSize'](a['clientWidth'],a['clientHeight']));});}window['onload']=function(){initThreeJS();};</script>
+  </div>
+</div>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

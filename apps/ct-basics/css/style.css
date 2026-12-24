@@ -1,0 +1,26 @@
+/* CT 영상분석 기초 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+#scan{position:absolute;inset:0 0 66px;width:100%;height:calc(100% - 66px);user-select:none;-webkit-user-select:none}
+.ring{fill:none;stroke:var(--film2);stroke-width:26} .ring2{fill:none;stroke:var(--film-line);stroke-width:1.2}
+.body{fill:#122443;stroke:#2f4a78;stroke-width:2}
+.pod{transition:transform .9s cubic-bezier(.5,0,.2,1)}
+.podt{fill:#c9d6ea;font-size:13px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.cell{cursor:pointer} .cell rect{stroke:#34507f;stroke-width:1.2;transition:fill .25s} .cell text{font-size:27px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.cell:hover rect{stroke:#8fb0e6} .cell.sel rect{stroke:var(--src);stroke-width:3.5} .cell.peek text{fill:#ffc65c!important}
+.beam{stroke-width:3;stroke-linecap:round;opacity:.16;transition:opacity .25s,stroke-width .25s;pointer-events:none}
+.beam.now{opacity:.62;stroke-width:5} .beam.lit{opacity:1;stroke-width:7} .beam.shoot{stroke-dasharray:640;animation:shoot .7s .75s cubic-bezier(.3,0,.3,1) backwards}
+@keyframes shoot{from{stroke-dashoffset:640}to{stroke-dashoffset:0}}
+.det{cursor:help} .det rect{stroke-width:2;transition:fill .2s} .det .m{font-size:19px;font-weight:800;text-anchor:middle} .det .u{font-size:12.5px;font-weight:600;text-anchor:middle}
+.det.pop{animation:pop .35s 1.35s backwards cubic-bezier(.3,1.5,.5,1)} @keyframes pop{from{opacity:0;transform:scale(.4)}}
+.det{transform-box:fill-box;transform-origin:center}
+.pad{position:absolute;left:0;right:0;bottom:0;height:66px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;background:#0a162b;border-top:1px solid var(--film-line)}
+.pad button{flex:0 1 50px;min-width:0;height:46px;border:1px solid #34507f;border-radius:8px;font-size:19px;font-weight:700;cursor:pointer;transition:transform .08s} .pad button:active{transform:scale(.94)}
+.pad .del{flex:0 0 74px;background:none;color:var(--film-text);font-size:14.5px;font-weight:600} .pad.off{opacity:.35;pointer-events:none}
+.key{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;font-size:14px;line-height:1.5} .key svg{width:62px}
+.score{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:14px} .score b{font-size:19px}
+.done{position:absolute;inset:0;overflow:auto;display:grid;align-content:center;justify-items:center;gap:30px;padding:28px 24px} .done[hidden]{display:none}
+.pair{display:flex;gap:clamp(20px,5vw,64px);justify-content:center;flex-wrap:wrap} .pair figure,.evo figure{margin:0;text-align:center} .pair figcaption{margin-bottom:12px;font-weight:700;font-size:17px;color:#fff} .pair svg{width:min(31vw,300px,44vh);min-width:200px;display:block}
+.evo{display:flex;gap:clamp(12px,2.4vw,30px);flex-wrap:wrap;justify-content:center} .evo svg{width:92px;display:block;margin:0 auto 7px} .evo figcaption{font-size:13px;line-height:1.45} .evo b{display:block;font-size:16px;color:#fff}
+.evoh{font-size:14.5px;font-weight:600;margin:0 0 -14px}
+.big{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--go)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:14px} .facts b{display:block;font-size:18px}
+@media (max-width:860px){.pad button{height:42px}.pad .del{flex-basis:58px}}

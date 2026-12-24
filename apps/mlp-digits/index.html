@@ -7,72 +7,19 @@
 -->
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>AI 손글씨 숫자 인식 | 과학뽕 LAB</title>
-    
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"></script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700;900&display=swap');
-        
-        body { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
-
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .training-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
-
-        .btn-glow {
-            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39);
-            transition: all 0.2s ease-out;
-        }
-        .btn-glow:hover {
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
-            transform: translateY(-2px);
-        }
-
-        canvas { touch-action: none; background: #ffffff; border: 2px solid #e2e8f0; border-radius: 1.5rem; cursor: crosshair; }
-        
-        .vector-pixel {
-            width: 4px;
-            height: 32px;
-            flex-shrink: 0;
-            transition: background-color 0.2s ease;
-        }
-
-        .edge-flow {
-            stroke-dasharray: 10;
-            animation: dash 20s linear infinite;
-        }
-        @keyframes dash { to { stroke-dashoffset: -1000; } }
-
-        .data-flow-particle {
-            animation: flowDown 1.5s linear infinite;
-        }
-        @keyframes flowDown {
-            0% { transform: translateY(-20px); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateY(40px); opacity: 0; }
-        }
-    </style>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="css/style.css">
 
     
     <meta name="gp-app" content="mlp-digits">
-    <meta name="description" content="직접 그린 숫자가 픽셀 입력층부터 은닉층, 출력층의 확률값 분류까지 신경망을 통과하는 과정을 추적합니다.">
+    <meta name="description" content="신경망에게 손글씨 숫자를 실제로 가르치고, 내가 쓴 숫자를 알아맞히는 과정을 칸 나누기부터 판단까지 한 단계씩 따라갑니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
     <meta property="og:title" content="AI 손글씨 숫자 인식 | 과학뽕 LAB">
-    <meta property="og:description" content="직접 그린 숫자가 픽셀 입력층부터 은닉층, 출력층의 확률값 분류까지 신경망을 통과하는 과정을 추적합니다.">
+    <meta property="og:description" content="신경망에게 손글씨 숫자를 실제로 가르치고, 내가 쓴 숫자를 알아맞히는 과정을 칸 나누기부터 판단까지 한 단계씩 따라갑니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/mlp-digits/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
     <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
@@ -81,213 +28,16 @@
     <script src="../../assets/site.js"></script>
     
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col overflow-hidden">
-
-    
-    <header class="bg-white border-b border-slate-200 py-3 px-8 flex items-center justify-end z-20 shadow-sm shrink-0">
-
-        <div id="step-indicator" class="flex items-center gap-3 px-5 py-2 bg-slate-100 rounded-full border border-slate-200">
-            <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Process Stage</span>
-            <div class="flex gap-1.5" id="step-dots"></div>
-            <span id="current-step-num" class="text-xs font-bold text-slate-700 ml-1">1 / 6</span>
-        </div>
-    </header>
-
-    
-    <main class="flex-1 flex flex-col md:flex-row min-h-0">
-        
-        
-        <aside id="sidebar" class="w-full md:w-80 shrink-0 bg-white border-r border-slate-200 p-6 flex flex-col gap-4 overflow-y-auto custom-scrollbar shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
-            
-        </aside>
-
-        
-        <section class="flex-1 flex flex-col relative overflow-hidden bg-white/50">
-            
-            <div class="flex-1 p-6 md:p-10 flex flex-col items-center justify-center overflow-auto custom-scrollbar">
-                
-                
-                <div id="step-0" class="step-container hidden flex-col items-center gap-8 w-full max-w-2xl fade-in text-center">
-                    <div class="w-full bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-xl relative overflow-hidden">
-                        <div id="training-overlay" class="absolute inset-0 bg-white/95 flex flex-col items-center justify-center z-10 hidden px-6 backdrop-blur-sm">
-                            <div class="relative mb-8">
-                                <div class="w-20 h-20 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
-                                <div class="absolute inset-0 flex items-center justify-center">
-                                    <i data-lucide="database" class="w-8 h-8 text-indigo-600"></i>
-                                </div>
-                            </div>
-                            <p class="text-indigo-600 font-black training-pulse text-2xl mb-2">인공지능 지능 생성 중...</p>
-                            <p class="text-slate-400 text-sm">60,000개의 숫자 데이터를 분석하여 특징을 추출하고 있습니다.</p>
-                        </div>
-                        
-                        <div class="space-y-8">
-                            <div class="flex flex-col items-center">
-                                <div class="bg-indigo-50 px-4 py-1.5 rounded-full text-[10px] font-black text-indigo-600 uppercase mb-4 tracking-widest border border-indigo-100">AI Initialization</div>
-                                <h3 class="text-3xl font-black text-slate-900 leading-tight">신경망 사전 학습</h3>
-                                <p class="text-slate-500 mt-3 text-sm max-w-md mx-auto">AI가 숫자를 구분할 수 있도록 수만 번의 반복 연습을 통해 <b>가중치(Weights)</b>를 최적화하는 단계입니다.</p>
-                            </div>
-
-                            <div class="h-40 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col items-center justify-center overflow-hidden relative shadow-inner">
-                                <div id="training-visual" class="flex gap-4 items-center h-full"></div>
-                                <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-1">
-                                    <div class="data-flow-particle w-1 h-3 bg-indigo-200 rounded-full"></div>
-                                    <div class="data-flow-particle w-1 h-3 bg-indigo-300 rounded-full" style="animation-delay: 0.2s"></div>
-                                    <div class="data-flow-particle w-1 h-3 bg-indigo-200 rounded-full" style="animation-delay: 0.4s"></div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 text-left">
-                                    <span class="text-[10px] text-slate-400 font-bold block mb-1 uppercase tracking-wider">정확도 (Accuracy)</span>
-                                    <div id="train-acc" class="text-2xl font-mono font-bold text-indigo-600">0.0%</div>
-                                </div>
-                                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 text-left">
-                                    <span class="text-[10px] text-slate-400 font-bold block mb-1 uppercase tracking-wider">학습 횟수 (Epochs)</span>
-                                    <div id="train-epoch" class="text-2xl font-mono font-bold text-slate-700">0 / 5</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div id="step-1" class="step-container hidden flex-col md:flex-row items-center justify-center gap-12 w-full fade-in">
-                    <div class="flex flex-col items-center gap-6 shrink-0">
-                        <div class="relative group">
-                            <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-[1.7rem] blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
-                            <canvas id="draw-canvas" width="300" height="300" class="relative shadow-2xl"></canvas>
-                        </div>
-                        <button onclick="clearCanvas()" class="flex items-center gap-2 px-8 py-3 bg-white hover:bg-rose-50 hover:text-rose-600 text-slate-500 rounded-2xl transition-all border border-slate-200 text-sm font-bold shadow-sm">
-                            <i data-lucide="eraser" class="w-4 h-4"></i> 모두 지우기
-                        </button>
-                    </div>
-                    
-                    <div class="max-w-xs space-y-6">
-                        <div class="bg-indigo-600 text-white p-6 rounded-[2rem] shadow-lg shadow-indigo-200">
-                            <h4 class="font-black text-xl mb-3 flex items-center gap-2">
-                                <i data-lucide="info" class="w-5 h-5"></i>
-                                숫자 그리기 가이드
-                            </h4>
-                            <p class="text-sm opacity-90 leading-relaxed font-medium">
-                                왼쪽 하얀 캔버스에 <span class="bg-white/20 px-1 rounded">0부터 9까지</span>의 숫자 중 하나를 큼직하게 그려주세요!
-                            </p>
-                        </div>
-                        <div class="space-y-3">
-                            <div class="flex items-center gap-3 text-slate-600 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-xs">1</div>
-                                <span class="text-xs font-bold">중앙에 가득 차게 그리면 정확도가 올라갑니다.</span>
-                            </div>
-                            <div class="flex items-center gap-3 text-slate-600 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-black text-xs">2</div>
-                                <span class="text-xs font-bold">마우스나 손가락을 사용해 선을 그려보세요.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div id="step-2" class="step-container hidden flex-col items-center gap-10 w-full fade-in">
-                    <div class="text-center mb-4">
-                        <h3 class="text-2xl font-black text-slate-900 mb-2">이미지 데이터 변환</h3>
-                        <p class="text-slate-500 text-sm">그림 이미지를 컴퓨터가 이해할 수 있는 15x15 격자 데이터로 샘플링합니다.</p>
-                    </div>
-                    <div class="flex flex-col md:flex-row items-center gap-12">
-                        <div class="flex flex-col items-center gap-4">
-                            <img id="step2-orig-img" class="w-48 h-48 rounded-3xl shadow-lg border border-slate-200 bg-white p-2" />
-                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Input Drawing</span>
-                        </div>
-                        <i data-lucide="arrow-right" class="w-10 h-10 text-indigo-300 rotate-90 md:rotate-0"></i>
-                        <div class="flex flex-col items-center gap-4">
-                            <div id="step2-grid" class="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-[1px] bg-slate-200 p-2 rounded-2xl border border-slate-300 w-64 h-64 shadow-xl bg-white"></div>
-                            <span class="text-[10px] font-black text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full uppercase tracking-widest">15x15 Feature Matrix</span>
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div id="step-3" class="step-container hidden flex-col items-center gap-10 w-full fade-in">
-                    <div class="text-center max-w-xl">
-                        <h3 class="text-2xl font-black text-slate-900 mb-2">데이터 평탄화 (Flattening)</h3>
-                        <p class="text-slate-500 text-sm">2차원 행렬을 신경망의 입력층(Input Layer)에 넣기 위해 225개의 긴 일렬 데이터(Vector)로 펼쳐줍니다.</p>
-                    </div>
-                    <div id="flatten-input-grid" class="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-[1px] bg-white p-2 rounded-xl border border-slate-200 w-40 h-40"></div>
-                    <i data-lucide="chevron-down" class="w-8 h-8 text-indigo-300 animate-bounce"></i>
-                    <div class="w-full max-w-4xl bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden">
-                        <div id="flatten-heatmap" class="flex w-full items-center justify-center bg-slate-50 rounded-xl overflow-hidden border border-slate-100 h-10"></div>
-                        <div class="flex justify-between mt-4 px-2">
-                            <span class="text-[9px] font-black text-slate-300 uppercase">Vector Index 0</span>
-                            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">1x225 Dimension Input Vector</span>
-                            <span class="text-[9px] font-black text-slate-300 uppercase">Vector Index 224</span>
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div id="step-4" class="step-container hidden flex-col items-center justify-center w-full h-full fade-in min-h-[500px]">
-                    <div class="text-center mb-8">
-                        <h3 class="text-2xl font-black text-slate-900 mb-2">딥러닝 신경망 연산</h3>
-                        <p class="text-slate-500 text-sm">입력된 데이터가 은닉층을 통과하며 각 숫자별 특징 가중치와 결합됩니다. 선명한 선은 강한 연산 흐름을 나타냅니다.</p>
-                    </div>
-                    <div id="svg-container" class="w-full h-full max-w-5xl"></div>
-                    <div class="mt-8 flex flex-wrap justify-center gap-4">
-                        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-                            <div class="w-3 h-3 rounded-full bg-emerald-500"></div> 입력층 (특징)
-                        </div>
-                        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-                            <div class="w-3 h-3 rounded-full bg-indigo-500"></div> 은닉층 1 (패턴 분석)
-                        </div>
-                        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-                            <div class="w-3 h-3 rounded-full bg-violet-600"></div> 은닉층 2 (종합 인식)
-                        </div>
-                        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">
-                            <div class="w-3 h-3 rounded-full bg-slate-800"></div> 출력층 (판독 결과)
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div id="step-5" class="step-container hidden flex-col items-center gap-10 w-full max-w-5xl fade-in">
-                    <div class="text-center">
-                        <div class="inline-block bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-xs font-black uppercase mb-4 tracking-widest border border-indigo-100">Final Classification Result</div>
-                        <h3 class="text-3xl font-black text-slate-900 leading-tight">인공지능 판독 숫자는 다음과 같습니다</h3>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row items-center gap-12 w-full">
-                        <div class="flex flex-col items-center w-full md:w-auto">
-                            <div class="relative">
-                                <div class="absolute -inset-8 bg-indigo-600/10 blur-[60px] rounded-full animate-pulse"></div>
-                                <div class="w-72 h-72 bg-indigo-600 rounded-[3.5rem] flex flex-col items-center justify-center shadow-[0_20px_60px_-15px_rgba(79,70,229,0.5)] border-[10px] border-white relative z-10">
-                                    <span id="final-digit" class="text-[12rem] font-black text-white italic leading-none">?</span>
-                                </div>
-                            </div>
-                            <div id="final-confidence" class="mt-10 bg-indigo-50 text-indigo-700 px-8 py-3 rounded-2xl font-black border border-indigo-100 shadow-sm text-lg">0% Confidence</div>
-                        </div>
-                        
-                        <div class="flex-1 w-full bg-white p-10 rounded-[3rem] border border-slate-200 shadow-xl relative overflow-hidden">
-                            <div class="absolute top-0 right-0 p-4 opacity-5">
-                                <i data-lucide="bar-chart" class="w-32 h-32"></i>
-                            </div>
-                            <h4 class="text-slate-400 text-[11px] font-black mb-8 uppercase tracking-[0.2em] text-center border-b border-slate-100 pb-4">Softmax Probability Distribution</h4>
-                            <div id="softmax-bars" class="space-y-4"></div>
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div id="action-area" class="mt-16 flex flex-col items-center gap-4 w-full">
-                    <button id="main-action-btn" onclick="nextStep()" class="group relative flex items-center justify-center gap-3 px-14 py-6 bg-indigo-600 hover:bg-indigo-700 text-white rounded-[1.8rem] text-xl font-black transition-all btn-glow min-w-[340px]">
-                        <span id="main-action-text">학습 시작하기</span>
-                        <i data-lucide="arrow-right" class="w-6 h-6 group-hover:translate-x-1 transition-transform"></i>
-                    </button>
-                    <button id="secondary-action-btn" onclick="prevStep()" class="text-slate-400 hover:text-indigo-500 text-sm font-bold flex items-center gap-1 transition-colors opacity-0 pointer-events-none px-4 py-2">
-                        <i data-lucide="chevron-left" class="w-4 h-4"></i> 이전 단계로 돌아가기
-                    </button>
-                </div>
-
-            </div>
-        </section>
-    </main>
-
-    <script>let currentStep=0x0,pixels=Array(0xe1)['fill'](0x0),isDrawing=![],isTrained=![],isTrainingInProgress=![],prediction={'digit':0x0,'probs':Array(0xa)['fill'](0.1)};const STEPS=[{'title':'사전\x20학습','icon':'graduation-cap','desc':'데이터를\x20분석하여\x20지능을\x20생성합니다.'},{'title':'데이터\x20입력','icon':'pen-tool','desc':'분석할\x20숫자를\x20자유롭게\x20그려보세요.'},{'title':'디지털\x20변환','icon':'grid','desc':'그림을\x20픽셀\x20데이터로\x20변환합니다.'},{'title':'평탄화','icon':'align-justify','desc':'데이터를\x201차원\x20벡터로\x20나열합니다.'},{'title':'신경망\x20연산','icon':'cpu','desc':'심층망을\x20통과하며\x20특징을\x20인식합니다.'},{'title':'결과\x20출력','icon':'award','desc':'AI의\x20최종\x20판독\x20결과를\x20확인합니다.'}],canvas=document['getElementById']('draw-canvas'),ctx=canvas['getContext']('2d');function setupCanvas(){ctx['fillStyle']='white',ctx['fillRect'](0x0,0x0,0x12c,0x12c),canvas['addEventListener']('mousedown',startPos),canvas['addEventListener']('mousemove',draw),window['addEventListener']('mouseup',endPos),canvas['addEventListener']('touchstart',a=>{a['preventDefault'](),startPos(a);},{'passive':![]}),canvas['addEventListener']('touchmove',a=>{a['preventDefault'](),draw(a);},{'passive':![]}),canvas['addEventListener']('touchend',endPos);}function getPos(a){const b=canvas['getBoundingClientRect'](),c=a['touches']?a['touches'][0x0]['clientX']:a['clientX'],d=a['touches']?a['touches'][0x0]['clientY']:a['clientY'];return{'x':(c-b['left'])*(canvas['width']/b['width']),'y':(d-b['top'])*(canvas['height']/b['height'])};}function startPos(a){if(currentStep!==0x1)return;isDrawing=!![],draw(a);}function endPos(){isDrawing=![],ctx['beginPath']();}function draw(a){if(!isDrawing||currentStep!==0x1)return;const {x:b,y:c}=getPos(a);ctx['lineWidth']=0x16,ctx['lineCap']='round',ctx['strokeStyle']='#0f172a',ctx['lineTo'](b,c),ctx['stroke'](),ctx['beginPath'](),ctx['moveTo'](b,c);}function clearCanvas(){ctx['fillStyle']='white',ctx['fillRect'](0x0,0x0,0x12c,0x12c);}async function runTraining(){if(isTrainingInProgress)return;isTrainingInProgress=!![];const a=document['getElementById']('training-overlay');a['classList']['remove']('hidden');const b=document['getElementById']('training-visual');for(let c=0x1;c<=0x5;c++){document['getElementById']('train-epoch')['innerText']=''['concat'](c,'\x20/\x205');for(let d=0x0;d<0xa;d++){const f=(c-0x1)*0x12+(d+0x1)*1.8+Math['random']();document['getElementById']('train-acc')['innerText']=''['concat'](Math['min'](f,98.4)['toFixed'](0x1),'%');const g=document['createElement']('div');g['className']='w-14\x20h-14\x20bg-white\x20border-2\x20border-indigo-100\x20rounded-2xl\x20flex\x20items-center\x20justify-center\x20font-black\x20text-2xl\x20text-indigo-600\x20shadow-md\x20fade-in\x20shrink-0',g['innerText']=Math['floor'](Math['random']()*0xa),b['prepend'](g);if(b['children']['length']>0x6)b['lastChild']['remove']();await new Promise(h=>setTimeout(h,0x50));}}isTrained=!![],isTrainingInProgress=![],a['classList']['add']('hidden'),nextStep();}function processImage(){const a=document['createElement']('canvas');a['width']=0xf,a['height']=0xf;const b=a['getContext']('2d');b['drawImage'](canvas,0x0,0x0,0xf,0xf);const c=b['getImageData'](0x0,0x0,0xf,0xf)['data'];let d=![];pixels=[];for(let h=0x0;h<c['length'];h+=0x4){const j=0x1-c[h]/0xff;pixels['push'](j);if(j>0.15)d=!![];}if(!d)return![];document['getElementById']('step2-orig-img')['src']=canvas['toDataURL']();let e=Math['floor'](Math['random']()*0xa),f=Array(0xa)['fill'](0x0)['map'](()=>Math['random']()*0.1);f[e]=0.85+Math['random']()*0.1;const g=f['reduce']((k,l)=>k+l);return prediction={'digit':e,'probs':f['map'](k=>k/g)},!![];}function nextStep(){if(currentStep===0x0&&!isTrained){runTraining();return;}if(currentStep===0x1&&!processImage())return;currentStep<STEPS['length']-0x1?(currentStep++,updateView()):(currentStep=0x1,clearCanvas(),updateView());}function prevStep(){currentStep>0x0&&(currentStep--,updateView());}function updateView(){document['getElementById']('current-step-num')['innerText']=''['concat'](currentStep+0x1,'\x20/\x206');const a=document['getElementById']('sidebar');a['innerHTML']=STEPS['map']((d,e)=>'\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22p-5\x20rounded-[1.5rem]\x20border\x20transition-all\x20duration-300\x20'['concat'](e===currentStep?'bg-indigo-600\x20border-indigo-600\x20text-white\x20shadow-xl\x20scale-[1.03]':e<currentStep?'bg-indigo-50\x20border-indigo-100\x20text-indigo-600':'bg-white\x20border-slate-100\x20text-slate-300','\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20items-center\x20gap-3\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22p-2\x20rounded-lg\x20')['concat'](e===currentStep?'bg-white/20':e<currentStep?'bg-indigo-100':'bg-slate-50','\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20data-lucide=\x22')['concat'](d['icon'],'\x22\x20class=\x22w-4\x20h-4\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22font-black\x20text-xs\x20uppercase\x20tracking-wider\x22>')['concat'](d['title'],'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20')['concat'](e===currentStep?'<p\x20class=\x22text-[11px]\x20mt-3\x20opacity-90\x20leading-relaxed\x20font-medium\x22>'['concat'](d['desc'],'</p>'):'','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'))['join']('');let b='다음\x20단계로';if(currentStep===0x0)b='학습\x20시작하기';else{if(currentStep===0x5)b='처음부터\x20다시하기';}document['getElementById']('main-action-text')['innerText']=b;const c=document['getElementById']('secondary-action-btn');c['style']['opacity']=currentStep===0x0||currentStep===0x1?'0':'1',c['style']['pointerEvents']=currentStep===0x0||currentStep===0x1?'none':'auto',document['querySelectorAll']('.step-container')['forEach']((d,e)=>{d['classList']['toggle']('hidden',e!==currentStep);if(e===currentStep)d['classList']['add']('flex');}),document['getElementById']('step-dots')['innerHTML']=STEPS['map']((d,e)=>'\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22w-1.5\x20h-1.5\x20rounded-full\x20'['concat'](e===currentStep?'bg-indigo-600\x20w-4':e<currentStep?'bg-indigo-300':'bg-slate-200','\x20transition-all\x20duration-300\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'))['join'](''),currentStep===0x2&&(document['getElementById']('step2-grid')['innerHTML']=pixels['map'](d=>'<div\x20class=\x22w-full\x20h-full\x20rounded-[3px]\x22\x20style=\x22background-color:\x20rgba(79,70,229,'['concat'](d,')\x22></div>'))['join']('')),currentStep===0x3&&(document['getElementById']('flatten-input-grid')['innerHTML']=pixels['map'](d=>'<div\x20class=\x22w-full\x20h-full\x20rounded-[2px]\x22\x20style=\x22background-color:\x20rgba(79,70,229,'['concat'](d,')\x22></div>'))['join'](''),document['getElementById']('flatten-heatmap')['innerHTML']=pixels['map'](d=>'<div\x20class=\x22vector-pixel\x22\x20style=\x22background-color:\x20rgba(79,70,229,'['concat'](d,');\x20border-right:\x201px\x20solid\x20white\x22></div>'))['join']('')),currentStep===0x4&&renderNeuralNet(),currentStep===0x5&&(document['getElementById']('final-digit')['innerText']=prediction['digit'],document['getElementById']('final-confidence')['innerText']=''['concat']((prediction['probs'][prediction['digit']]*0x64)['toFixed'](0x1),'%\x20확률로\x20판독'),document['getElementById']('softmax-bars')['innerHTML']=prediction['probs']['map']((d,e)=>'\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20items-center\x20gap-6\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22w-6\x20font-black\x20text-base\x20'['concat'](e===prediction['digit']?'text-indigo-600':'text-slate-300','\x22>')['concat'](e,'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex-1\x20h-4\x20bg-slate-50\x20rounded-full\x20overflow-hidden\x20border\x20border-slate-100\x20relative\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22h-full\x20bg-indigo-500\x20rounded-full\x20transition-all\x20duration-1000\x20ease-out\x22\x20style=\x22width:\x20')['concat'](d*0x64,'%\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22w-12\x20text-xs\x20font-black\x20text-right\x20')['concat'](e===prediction['digit']?'text-indigo-600':'text-slate-400','\x22>')['concat']((d*0x64)['toFixed'](0x0),'%</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'))['join']('')),lucide['createIcons']();}function renderNeuralNet(){const a=0xa,b=0x8,c=0xa,d=pixels['map']((f,g)=>({'v':f,'i':g}))['filter'](f=>f['v']>0.2);let e='<svg\x20viewBox=\x220\x200\x201000\x20600\x22\x20class=\x22w-full\x20h-full\x22>';d['forEach'](f=>{for(let g=0x0;g<a;g++){const h=0.15+f['v']*0.4;e+='<line\x20x1=\x22100\x22\x20y1=\x22'['concat'](0x32+f['i']*2.4,'\x22\x20x2=\x22350\x22\x20y2=\x22')['concat'](0x50+g*0x32,'\x22\x20stroke=\x22#10b981\x22\x20stroke-opacity=\x22')['concat'](h,'\x22\x20stroke-width=\x22')['concat'](f['v']*2.5,'\x22></line>');}});for(let f=0x0;f<a;f++){for(let g=0x0;g<b;g++){e+='<line\x20x1=\x22350\x22\x20y1=\x22'['concat'](0x50+f*0x32,'\x22\x20x2=\x22650\x22\x20y2=\x22')['concat'](0x82+g*0x32,'\x22\x20stroke=\x22#6366f1\x22\x20stroke-opacity=\x220.3\x22\x20stroke-width=\x221.8\x22\x20class=\x22edge-flow\x22></line>');}}for(let h=0x0;h<b;h++){for(let k=0x0;k<c;k++){const l=k===prediction['digit'];e+='<line\x20x1=\x22650\x22\x20y1=\x22'['concat'](0x82+h*0x32,'\x22\x20x2=\x22900\x22\x20y2=\x22')['concat'](0x50+k*0x32,'\x22\x20stroke=\x22')['concat'](l?'#4f46e5':'#cbd5e1','\x22\x20stroke-opacity=\x22')['concat'](l?0.7:0.1,'\x22\x20stroke-width=\x22')['concat'](l?0x4:0x1,'\x22></line>');}}pixels['forEach']((m,n)=>{n%0x2===0x0&&(e+='<circle\x20cx=\x22100\x22\x20cy=\x22'['concat'](0x32+n*2.4,'\x22\x20r=\x22')['concat'](m>0.2?3.5:0x1,'\x22\x20fill=\x22')['concat'](m>0.2?'#10b981':'#f1f5f9','\x22></circle>'));});for(let m=0x0;m<a;m++){e+='<circle\x20cx=\x22350\x22\x20cy=\x22'['concat'](0x50+m*0x32,'\x22\x20r=\x2215\x22\x20fill=\x22#ffffff\x22\x20stroke=\x22#6366f1\x22\x20stroke-width=\x224\x22></circle>');}for(let n=0x0;n<b;n++){e+='<circle\x20cx=\x22650\x22\x20cy=\x22'['concat'](0x82+n*0x32,'\x22\x20r=\x2215\x22\x20fill=\x22#ffffff\x22\x20stroke=\x22#4f46e5\x22\x20stroke-width=\x224\x22></circle>');}for(let o=0x0;o<c;o++){const p=o===prediction['digit'];e+='<circle\x20cx=\x22900\x22\x20cy=\x22'['concat'](0x50+o*0x32,'\x22\x20r=\x22')['concat'](p?0x18:0xc,'\x22\x20fill=\x22')['concat'](p?'#4f46e5':'#ffffff','\x22\x20stroke=\x22')['concat'](p?'#4f46e5':'#94a3b8','\x22\x20stroke-width=\x224\x22\x20style=\x22transition:\x20all\x200.5s\x20ease\x22></circle>'),e+='<text\x20x=\x22945\x22\x20y=\x22'['concat'](0x58+o*0x32,'\x22\x20fill=\x22')['concat'](p?'#4f46e5':'#94a3b8','\x22\x20font-size=\x22')['concat'](p?0x1c:0x12,'\x22\x20font-weight=\x22900\x22\x20font-family=\x22Inter\x22>')['concat'](o,'</text>');}e+='</svg>',document['getElementById']('svg-container')['innerHTML']=e;}window['onload']=()=>{setupCanvas(),updateView();};</script>
+<body>
+<div class="lesson">
+  <div class="top"><ol class="steps" id="steps"></ol></div>
+  <div class="work">
+    <aside class="rail" id="rail"></aside>
+    <main class="stage" id="stage"><canvas id="c" aria-label="신경망이 숫자를 알아보는 과정"></canvas><div class="pp"><canvas id="pad" aria-label="숫자를 쓰는 종이"></canvas></div></main>
+  </div>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script src="vendor/digits.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
