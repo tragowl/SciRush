@@ -44,3 +44,4 @@ body.grab,body.grab *{cursor:grabbing!important}
 body.editing #simbar,body.editing #drawer,body.editing #meas,body.editing #qTr,body.editing .dd:has(#bEx),body.editing #bHelp,body.editing #bCopy,body.editing .dd:has(#bSaveImg),body.editing [data-act=draw]{display:none!important}
 @media (max-width:1180px){.btop{gap:2px;padding:0 6px}.btop .tb{padding:0 6px}#bwhat{display:none}}
 body.editing #stage{grid-row:2}
+#bsvg .pno,.tp svg .pno{font-size:8.5px;font-weight:700;fill:#b9c0ca;text-anchor:middle}#bsvg .icn,.tp svg .icn{font-size:11.5px;font-weight:700;fill:#f0f2f5;text-anchor:middle;letter-spacing:.3px}.po{width:100%;display:block;margin:2px 0 6px;font-family:Pretendard,sans-serif}
