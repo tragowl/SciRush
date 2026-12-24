@@ -32,8 +32,9 @@
 <body>
 <div id="bb">
   <div class="btop">
-    <div class="dd"><button class="tb line" id="bLv">과제 ▾</button><div class="menu wide" id="mLv"></div></div>
-    <div class="dd"><button class="tb" id="bMine">내 회로도 ▾</button><div class="menu wide" id="mMine"><button data-a="new">새로 그리기</button><button data-a="edit">지금 회로도 고치기</button><button data-a="draw">회로도 그리기에서 가져오기</button><button data-a="sim">회로도 시뮬레이터에서 가져오기</button><button data-a="open">파일 열기…</button></div></div>
+    <div class="tabs"><button data-tab="1"><i>1</i>회로도 그리기</button><button data-tab="2"><i>2</i>브레드보드에 꽂기</button></div>
+    <button class="tb line" id="bLv">예제</button>
+    <div class="dd"><button class="tb" id="bMine">불러오기 ▾</button><div class="menu wide" id="mMine"><button data-a="open">저장한 회로도 그림·파일 열기…</button><button data-a="draw">회로도 그리기 앱에서 그리던 회로</button><button data-a="sim">회로도 시뮬레이터에서 만들던 회로</button><div class="hint">회로도 그리기에서 저장한 PNG·SVG 그림을 그대로 쓸 수 있습니다. 사진 같은 다른 그림은 보면서 꽂을 수 있습니다.</div></div></div>
     <button class="tb" id="bFree">자유 배선</button>
     <span class="sep"></span><b id="bwhat"></b><span class="spacer"></span>
     <button class="tb" id="bUndo2" title="실행 취소 (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -46,14 +47,16 @@
   </div>
   <div class="bmain">
     <div class="bleft">
-      <section class="spane" id="paneT"><h3>목표 회로도</h3><svg id="tgtSvg" class="sch" xmlns="http://www.w3.org/2000/svg"></svg></section>
+      <section class="spane" id="paneT"><h3>목표 회로도</h3><img id="tgtPic" alt="불러온 회로도 그림" title="누르면 크게 봅니다"><svg id="tgtSvg" class="sch" xmlns="http://www.w3.org/2000/svg"></svg></section>
       <section class="spane"><h3>내 배선의 회로도 <span>저절로 그려집니다</span></h3><svg id="autoSvg" class="sch" xmlns="http://www.w3.org/2000/svg"></svg><p id="autoEmpty">부품을 꽂으면 여기에 회로도가 나타납니다.</p></section>
+      <section class="spane" id="paneI"><h3>부품 설명</h3><div id="binfo"><p class="idle">부품에 마우스를 올리면 어떤 부품인지, 단자가 무엇을 뜻하는지 여기에 나옵니다.</p></div></section>
     </div>
     <div class="bright">
-      <div class="bbar"><button class="pw" id="bPower"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><span>전원 켜기</span></button><button class="btn blue" id="bCheck">확인하기</button><button class="btn" id="bHint">힌트</button><span class="spacer"></span><button class="btn" id="bZo" title="축소">−</button><button class="btn" id="bZi" title="확대">+</button><button class="btn" id="bFit" title="화면 맞춤 (Home)">맞춤</button></div>
+      <div class="bbar"><button class="pw" id="bPower"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><span>전원 켜기</span></button><button class="btn blue" id="bCheck">확인하기</button><button class="btn" id="bHint">힌트</button><span class="spacer"></span><div class="seg" id="bDim" title="보는 방법 (V)"><button data-v="2" class="on">평면</button><button data-v="3">입체</button></div><button class="btn" id="bZo" title="축소">−</button><button class="btn" id="bZi" title="확대">+</button><button class="btn" id="bFit" title="화면 맞춤 (Home)">맞춤</button></div>
       <div id="bmsg"><div></div><button class="x" title="닫기">×</button></div>
       <section id="bstage">
         <svg id="bsvg" xmlns="http://www.w3.org/2000/svg"><defs id="bdefs"></defs><g id="bworld"><g id="lyBoard"></g><g id="lyHl"></g><g id="lyParts"></g><g id="lyNames"></g><g id="lyTips"></g><g id="lyDrag"></g></g></svg>
+        <div id="b3d"></div>
         <div id="bbub"></div><div id="btip"></div>
       </section>
       <div class="btrayw"><div id="trayT"></div><div id="btray"></div></div>
@@ -61,11 +64,11 @@
   </div>
 </div>
 <div id="bpop"><button id="bpopX" title="닫기 (Esc)">×</button><div id="bprops"></div></div>
+<svg id="held" xmlns="http://www.w3.org/2000/svg"><g></g></svg>
+<div id="gal"><div class="galw"><div class="galh"><b>예제 고르기</b><button id="galX" title="닫기 (Esc)">×</button></div><div id="galC"></div><div class="galr"><p id="galD"></p><div id="galL"></div></div></div></div>
 <div id="app">
 <header>
-  <button class="tb line" id="eBack">← 그만두기</button>
-  <button class="tb primary" id="eUse">이 회로도로 연습하기</button>
-  <div class="sep"></div>
+  <div class="tabs"><button data-tab="1"><i>1</i>회로도 그리기</button><button data-tab="2"><i>2</i>브레드보드에 꽂기</button></div>
   <input id="title" value="회로도" title="파일 이름">
   <div class="sep"></div>
   <div class="dd">
@@ -79,7 +82,7 @@
     </div>
   </div>
   <div class="dd">
-    <button class="tb" id="bEx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span class="lb">실험 예제</span></button>
+    <button class="tb" id="bEx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span class="lb">예제</span></button>
     <div class="menu wide" id="mEx"></div>
   </div>
   <div class="sep"></div>
