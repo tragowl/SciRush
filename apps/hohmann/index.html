@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  호만 전이 시뮬레이터 — 과학뽕 LAB
+  궤도역학 시뮬레이터 — 과학뽕 LAB
   Copyright (c) 2026 현석T
   SPDX-License-Identifier: MIT
   https://github.com/tragowl/SciRush
@@ -9,7 +9,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>호만 전이 시뮬레이터 | 과학뽕 LAB</title>
+    <title>궤도역학 시뮬레이터 | 과학뽕 LAB</title>
     <link rel="stylesheet" href="css/style.css">
 
     
@@ -17,7 +17,7 @@
     <meta name="description" content="주차궤도의 로켓을 3D로 직접 조종해 달까지, 정지궤도까지 호만 전이를 해 봅니다. 출발 속도를 바꾸며 궤도가 원, 타원, 포물선, 쌍곡선으로 달라지는 모습도 견줍니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
-    <meta property="og:title" content="호만 전이 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:title" content="궤도역학 시뮬레이터 | 과학뽕 LAB">
     <meta property="og:description" content="주차궤도의 로켓을 3D로 직접 조종해 달까지, 정지궤도까지 호만 전이를 해 봅니다. 출발 속도를 바꾸며 궤도가 원, 타원, 포물선, 쌍곡선으로 달라지는 모습도 견줍니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/hohmann/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
@@ -38,15 +38,16 @@
     <div class="seg" id="foc" role="group" aria-label="지도 중심" hidden><button type="button" data-f="ship" aria-pressed="false">로켓</button><button type="button" data-f="p" aria-pressed="true">행성</button><button type="button" data-f="m">달</button><button type="button" data-f="s">태양</button></div>
     <div class="seg" id="view" role="group" aria-label="큰 화면"><button type="button" data-v="ship">로켓</button><button type="button" data-v="map">지도 <kbd>M</kbd></button></div>
     <div class="zz"><button type="button" class="btn" id="zi" aria-label="확대">+</button><button type="button" class="btn" id="zo" aria-label="축소">−</button></div>
-    <button type="button" class="btn" id="demo" aria-pressed="false">시범 비행</button><button type="button" class="btn" id="what">호만 전이란?</button><button type="button" class="btn" id="help">조작키와 설정</button>
+    <button type="button" class="btn" id="demo" aria-pressed="false">시범 비행</button><button type="button" class="btn" id="help">조작키와 설정</button>
   </div>
   <section class="pn guide" data-p="guide" data-title="비행 안내">
     <div class="seg ms" id="ms" role="group" aria-label="비행 고르기"><button type="button" data-ms="moon">달 전이</button><button type="button" data-ms="geo">정지궤도</button><button type="button" data-ms="shape">궤도 모양</button></div>
     <div id="guide"></div>
+    <label class="sw" id="cutrow"><input type="checkbox" id="cut" role="switch" checked><span></span>목표 속도에서 엔진 자동 정지</label>
     <div id="speed" hidden><label for="k">출발 속도 <output class="num" id="ko"></output></label><input type="range" id="k" min="0.3" max="2" step="0.01" value="1"><div class="tk num" aria-hidden="true"><span style="left:41.2%">v₁</span><span style="left:65.5%">√2 v₁</span></div><div class="bs"><button type="button" class="btn" id="keep">이 궤도 남기기</button><button type="button" class="btn" id="wipe">지우기</button></div><label class="ck"><input type="checkbox" id="refs" checked> 원과 포물선 기준선</label></div>
   </section>
   <section class="pn mini" data-p="mini" data-title="지도" data-size="free"><button type="button" id="swap" title="큰 화면과 바꾸기 (M)" aria-label="큰 화면과 바꾸기">⇄</button><canvas id="mini" aria-label="작은 화면. 끌면 돌아가고 휠로 확대합니다"></canvas></section>
-  <section class="pn info" data-p="info" data-title="궤도 요소"><dl class="num" id="data"></dl><div class="fu"><span><i>Δv</i>잔여</span><b class="num" id="dv"></b><div><i id="fuel"></i></div></div></section>
+  <section class="pn info" data-p="info" data-title="정보"><div class="seg" id="tabs" role="group" aria-label="정보 고르기"><button type="button" data-t="orbit" aria-pressed="true">궤도</button><button type="button" data-t="ship" aria-pressed="false">로켓</button></div><dl class="num" id="data"></dl><label class="ck" id="freerow" hidden><input type="checkbox" id="free2"> 연료 무한</label><div class="fu"><span><i>Δv</i>잔여</span><b class="num" id="dv"></b><div><i id="fuel"></i></div></div></section>
   <section class="pn cock" data-p="cock" data-title="조종"><div class="deck">
     <div class="turn"><button type="button" data-hold="l" aria-label="왼쪽으로 회전">↺<kbd>A</kbd></button></div>
     <div class="thr"><kbd>Shift</kbd><div id="gauge" role="slider" aria-label="엔진 출력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="fillT"></i></div><kbd>Ctrl</kbd><span class="num" id="tp">0%</span></div>
@@ -67,7 +68,7 @@
   <table class="keys two"><tr><td><kbd>Shift</kbd> <kbd>Ctrl</kbd></td><td>출력 증가, 감소 (왼쪽 키)</td><td><kbd>M</kbd></td><td>로켓, 지도 전환</td></tr><tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>최대 출력, 엔진 정지</td><td><kbd>Tab</kbd></td><td>지도 중심 바꾸기</td></tr><tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>기수 회전 (궤도면 안에서)</td><td><kbd>Backspace</kbd></td><td>지도 중심을 로켓으로</td></tr><tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>롤 회전</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>카메라 회전</td></tr><tr><td><kbd>T</kbd></td><td>SAS 켜기, 끄기</td><td><kbd>+</kbd> <kbd>−</kbd></td><td>확대, 축소 (휠도 됨)</td></tr><tr><td><kbd>Caps Lock</kbd></td><td>정밀 조종</td><td><kbd>F2</kbd></td><td>계기판 숨기기 (영상 찍을 때)</td></tr><tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd></td><td>시간 가속 낮추기, 높이기, 해제</td><td><kbd>F4</kbd></td><td>궤도선과 이름표 숨기기</td></tr><tr><td><kbd>Esc</kbd></td><td>일시정지 (스페이스도 됨)</td><td><kbd>F5</kbd> <kbd>F9</kbd></td><td>빠른 저장, 불러오기</td></tr></table>
   <p><kbd>1</kbd> 순행, <kbd>2</kbd> 역행, <kbd>3</kbd> 방사 바깥, <kbd>4</kbd> 방사 안쪽은 SAS 단추를 키로 고르는 것입니다. 페이지 새로 고침은 <kbd>Ctrl</kbd>+<kbd>R</kbd>을 쓰세요.</p>
   <p>패널은 제목 줄을 끌어 옮기고, 오른쪽 아래 모서리를 끌어 크기를 바꾸고, − 단추로 최소화합니다.</p>
-  <div class="set"><label><input type="checkbox" id="free"> 연료 무한</label><label><input type="checkbox" id="names" checked> 궤도선과 이름표</label><button type="button" class="btn" id="bare">계기판 숨기기</button><button type="button" class="btn" id="layout">패널 배치 초기화</button></div></dialog>
+  <div class="set"><label><input type="checkbox" id="free"> 연료 무한</label><label><input type="checkbox" id="names" checked> 궤도선과 이름표</label><button type="button" class="btn" id="bare">계기판 숨기기</button><button type="button" class="btn" id="layout">패널 배치 초기화</button><button type="button" class="btn" id="what">호만 전이 해설</button></div></dialog>
 <dialog id="dWhat" aria-labelledby="w0"><button type="button" class="x" aria-label="닫기">×</button><h1 id="w0">호만 전이란?</h1>
   <div class="wt"><svg viewBox="0 0 300 250" role="img" aria-label="작은 원궤도와 큰 원궤도를 반쪽 타원이 잇는 그림"><circle cx="165" cy="125" r="104" fill="none" stroke="#8a97b5" stroke-width="1.6"/><circle cx="165" cy="125" r="34" fill="none" stroke="#5cc7ff" stroke-width="2.4"/><path d="M165 125L189 149" stroke="#9fdcff" stroke-width="1.6"/><path d="M165 125L215 216" stroke="#b9c4dc" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="165" cy="125" r="17" fill="#3f7fd0"/><path d="M199 125A69 59.5 0 0 0 61 125" fill="none" stroke="#57e08f" stroke-width="3"/><path d="M199 125A69 59.5 0 0 1 61 125" fill="none" stroke="#57e08f" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="61" cy="125" r="8" fill="#c9cede"/><g stroke="#ffcf4a" stroke-width="3" fill="#ffcf4a"><path d="M199 125V93"/><path d="M193 95l6-12 6 12z" stroke="none"/><path d="M61 135v27"/><path d="M55 160l6 12 6-12z" stroke="none"/></g><g font-size="13" font-weight="700" fill="#e6ecf8" stroke="none"><text x="207" y="96">Δv₁</text><text x="36" y="192">Δv₂</text><text x="196" y="160" fill="#9fdcff">r₁</text><text x="222" y="190" fill="#b9c4dc">r₂</text><text x="98" y="60" fill="#7ff0ae">전이 궤도</text></g></svg>
   <div><p>두 원궤도에 모두 접하는 <b>타원의 반쪽</b>을 따라 궤도를 옮기는 방법입니다. 근지점에서 Δv₁, 원지점에서 Δv₂로 두 번만 분사합니다. 두 번 분사하는 방법 가운데 연료가 가장 적게 듭니다.</p><p>전이 궤도의 장반경은 a = (r₁ + r₂) / 2 이고, 궤도 위 어디서나 속도는 v = √(μ(2/r − 1/a)) 입니다. μ = GM 은 행성의 표준 중력 변수입니다.</p></div></div>
