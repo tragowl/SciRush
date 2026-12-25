@@ -15,11 +15,11 @@
 
     
     <meta name="gp-app" content="xor">
-    <meta name="description" content="선 하나로는 풀 수 없는 XOR 문제를 신경망이 스스로 배워 푸는 과정을 봅니다. 순전파와 역전파를 한 단계씩 따라가고, 경계가 저절로 휘는 모습을 지켜봅니다.">
+    <meta name="description" content="XOR 문제의 네 입력이 신경망을 지나 출력이 되고, 오차를 거꾸로 보내 가중치를 고치는 과정을 11단계로 나누어 실제 숫자 계산과 함께 보여줍니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
     <meta property="og:title" content="XOR 딥러닝 학습기 | 과학뽕 LAB">
-    <meta property="og:description" content="선 하나로는 풀 수 없는 XOR 문제를 신경망이 스스로 배워 푸는 과정을 봅니다. 순전파와 역전파를 한 단계씩 따라가고, 경계가 저절로 휘는 모습을 지켜봅니다.">
+    <meta property="og:description" content="XOR 문제의 네 입력이 신경망을 지나 출력이 되고, 오차를 거꾸로 보내 가중치를 고치는 과정을 11단계로 나누어 실제 숫자 계산과 함께 보여줍니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/xor/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
     <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
@@ -29,17 +29,30 @@
     
 </head>
 <body>
-<div class="lesson">
-  <div class="top"><ol class="steps" id="steps"></ol></div>
-  <div class="work">
-    <aside class="rail" id="rail"></aside>
-    <main class="stage p1" id="stage"><div class="plane"><canvas id="cB" aria-label="선 하나로 네 점을 나누는 평면"></canvas></div>
-      <div class="lf"><div class="nt"><canvas id="cN" aria-label="신경망"></canvas></div><div class="mats num" id="mats"></div></div>
-      <div class="rt"><div class="mp"><div class="mh"><b id="rh">신경망의 판단</b><div class="seg" id="look"><button data-v="map">지도</button><button data-v="hill">입체</button></div></div><div class="bx"><canvas id="cR" aria-label="신경망이 평면의 각 점을 어떻게 판단하는지 그린 지도"></canvas><canvas id="cH" hidden aria-label="출력을 높이로 그린 입체 그림"></canvas></div></div><div class="ls"><canvas id="cL" aria-label="오차의 변화"></canvas></div></div></main>
-  </div>
+<div class="xor">
+  <header class="hd">
+    <div class="idea"><b>오차를 줄이는 가중치 찾기</b><span>XOR: 두 입력이 <em>다르면 1</em>, 같으면 0</span></div>
+    <dl class="now num"><div><dt>학습 횟수(에폭)</dt><dd id="ep">0</dd></div><div><dt>오차(MSE)</dt><dd id="ls">–</dd></div></dl>
+    <div class="ctl">
+      <label><span>학습률 <output id="lrO">1.5</output></span><input type="range" id="lr" min="0.1" max="5" step="0.1" value="1.5"></label>
+      <label><span>빠르기 <output id="spO">×3</output></span><input type="range" id="sp" min="1" max="100" step="1" value="3"></label>
+      <button type="button" id="rs">처음으로</button>
+      <button type="button" id="auto" aria-pressed="false">자동 학습</button>
+    </div>
+  </header>
+  <main class="board" id="board">
+    <svg id="links" aria-hidden="true"></svg>
+    <div class="mx m1" id="m0"></div><div class="mx m2" id="m1"></div><div class="mx m3" id="m2"></div>
+    <div class="col ci" id="ci"></div><div class="col h1" id="h1"></div><div class="col h2" id="h2"></div><div class="col co" id="co"></div><div class="col ct" id="ct"></div>
+  </main>
+  <section class="calc" aria-label="이 단계의 계산"><div class="who" id="who"></div><div class="eq num" id="eq" aria-live="off"></div></section>
+  <footer class="ft">
+    <b class="no num" id="no">0</b>
+    <div class="say"><h1 id="tt"></h1><p id="ds"></p></div>
+    <ol class="bar" id="bar" aria-hidden="true"></ol>
+    <button type="button" class="next" id="nx"><small>다음 단계</small><span id="nt"></span></button>
+  </footer>
 </div>
-<script src="../../assets/vendor/three.min.js"></script>
-<script src="../../assets/lesson.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
