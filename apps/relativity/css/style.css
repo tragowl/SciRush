@@ -1,4 +1,4 @@
-/* 동시성과 시공간 상대성 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* 동시성과 시공간 상대성 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 .work{grid-template-columns:392px minmax(0,1fr)} .cr{color:#c23329!important} .cb{color:#2459c4!important}
 .stage{background:#070d1d} .stage canvas{position:absolute;left:0;top:0;width:100%;display:none} .sS #cS{display:block;height:calc(100% - 104px)} .sM #cM{display:block;left:14px;top:14px;width:calc(100% - 28px);height:calc(100% - 28px)} .sB{background:radial-gradient(110% 95% at 50% 42%,#1b2c56,#0b1429 62%,#070d1d)} .sB #cB{display:block;height:100%;touch-action:none;cursor:grab} .sB #cB:active{cursor:grabbing}
 .fire{min-height:52px;font-size:17px}

@@ -1,4 +1,4 @@
-/* 행렬 데이터 변환관계 탐구 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* 행렬 데이터 변환관계 탐구 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 .work{grid-template-columns:412px minmax(0,1fr)}
 .stage{background:radial-gradient(110% 95% at 50% 30%,#fbfcfe,#dfe7f1 100%);color:var(--ink)} #c3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab} #c3:active{cursor:grabbing}
 #lab{position:absolute;inset:0;overflow:hidden;pointer-events:none} .tg{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;white-space:nowrap;color:#2b3b55;will-change:transform} .tg i,.tip3 i,.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block} .tg svg{width:16px;height:16px;fill:#5d6f8c} .tg.big{font-size:17px} .tg.big b{font-size:26px;letter-spacing:-.02em;line-height:1} .tg.cell b{font-size:19px} .tg.val{font-size:15px;color:#16233a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}

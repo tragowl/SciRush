@@ -1,4 +1,4 @@
-/* XOR 딥러닝 학습기 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* XOR 딥러닝 학습기 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 :root{--q0:#6cc5ff;--q1:#ff8fc0;--q2:#ffa95a;--q3:#b9a4ff;--fw:#ffd24a;--bw:#46d696;--er:#ff6b62;--bd:#33456a;--tx:#dce6f7;--sf:#9fb1d0}
 .q0{--c:var(--q0)} .q1{--c:var(--q1)} .q2{--c:var(--q2)} .q3{--c:var(--q3)}
 body{background:#070d1d;color:var(--tx)} .xor h1,.xor h2,.xor dl,.xor dd,.xor figure{margin:0} .xor i,.xor em,.xor var,.xor u{font-style:normal;text-decoration:none} .xor button{cursor:pointer}

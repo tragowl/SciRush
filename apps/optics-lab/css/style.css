@@ -1,4 +1,4 @@
-/* 광학 시뮬레이터 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* 광학 시뮬레이터 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 :root{--ink:#1b2a3a;--sub:#55667a;--bd:#d4dde6;--ax:#1766d8;--sel:#ff9800;--a:#c2410c;--b:#1d4ed8;--mt:Cambria,'Times New Roman',serif}
 *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#f2f5f8;color:var(--ink);font-family:Pretendard,'Pretendard Variable','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased} button,input,select{font:inherit;color:inherit} p,ul,ol,h2{margin:0;padding:0} ul,ol{list-style:none} button{cursor:pointer} [hidden]{display:none!important} :is(button,input,select):focus-visible{outline:3px solid #2f7beb;outline-offset:1px}
 .ol{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - var(--gp-bar-h,0px));height:calc(100dvh - var(--gp-bar-h,0px));word-break:keep-all;user-select:none;-webkit-user-select:none}

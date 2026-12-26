@@ -1,4 +1,4 @@
-/* 포물선 운동 분석기 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* 포물선 운동 분석기 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 :root{--ink:#1B2438;--sub:#51607d;--bd:#d5deec;--cx:#1667c9;--cy:#d8471f;--go:#FFC531;--mt:Cambria,'Times New Roman',serif}
 *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#eef3fa;color:var(--ink);font-family:Pretendard,'Pretendard Variable','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased} button,input{font:inherit;color:inherit} h1,p,dl,dd,ol{margin:0;padding:0} button{cursor:pointer} .num{font-variant-numeric:tabular-nums} [hidden]{display:none!important} :is(button,input):focus-visible{outline:3px solid #2f7beb;outline-offset:2px}
 .pm{display:grid;grid-template-columns:304px 1fr;height:calc(100vh - var(--gp-bar-h,0px));height:calc(100dvh - var(--gp-bar-h,0px));word-break:keep-all;user-select:none;-webkit-user-select:none}

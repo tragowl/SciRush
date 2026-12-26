@@ -1,4 +1,4 @@
-/* CT 영상분석 기초 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* CT 영상분석 기초 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 #scan{position:absolute;inset:0 0 66px;width:100%;height:calc(100% - 66px);user-select:none;-webkit-user-select:none}
 .ring{fill:none;stroke:var(--film2);stroke-width:26} .ring2{fill:none;stroke:var(--film-line);stroke-width:1.2}
 .body{fill:#122443;stroke:#2f4a78;stroke-width:2}

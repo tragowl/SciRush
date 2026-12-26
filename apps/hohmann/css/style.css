@@ -1,4 +1,4 @@
-/* 궤도역학 시뮬레이터 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* 궤도역학 시뮬레이터 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 :root{--pn:rgba(10,18,36,.8);--bd:rgba(130,155,205,.32);--tx:#e6ecf8;--sf:#a9b7d3;--go:#ffcf4a;--ok:#57e08f;--bad:#ff8a80}
 *{box-sizing:border-box} html,body{margin:0;height:100%;background:#03060e;color:var(--tx);font-family:Pretendard,'Pretendard Variable','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden} button,input{font:inherit;color:inherit} h1,h2,p,dl,dd,ol{margin:0;padding:0} button{cursor:pointer} .num{font-variant-numeric:tabular-nums} [hidden]{display:none!important}
 :is(button,input,[tabindex]):focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}

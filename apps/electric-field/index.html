@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  전기장 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>전기장 시뮬레이터 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="electric-field">
+    <meta name="description" content="전하를 마음대로 놓고 끌어 옮기며 전기력선, 등전위선, 전위, 전기장 벡터가 어떻게 달라지는지 봅니다. 평면(2D)에서는 바로 끌고, 공간(3D)에서는 좌표를 넣거나 x, y, z축 화살표를 끌어 옮깁니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="전기장 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="전하를 마음대로 놓고 끌어 옮기며 전기력선, 등전위선, 전위, 전기장 벡터가 어떻게 달라지는지 봅니다. 평면(2D)에서는 바로 끌고, 공간(3D)에서는 좌표를 넣거나 x, y, z축 화살표를 끌어 옮깁니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/electric-field/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="ef" id="ef">
+  <canvas id="gl" hidden></canvas><canvas id="cv" tabindex="0" aria-label="전하를 놓고 옮기는 화면"></canvas>
+  <div class="bar">
+    <div class="mode" role="group" aria-label="평면과 공간"><button type="button" id="m2" aria-pressed="true">2D 평면</button><button type="button" id="m3" aria-pressed="false">3D 공간</button></div>
+    <div class="put"><button type="button" class="qb pos" id="aP"><i>+</i>양전하</button><button type="button" class="qb neg" id="aN"><i>−</i>음전하</button><button type="button" class="qb prb" id="aM" aria-pressed="false" title="그 자리의 전위와 전기장을 잽니다"><i></i>측정점</button></div>
+    <div class="act"><div class="exw"><button type="button" class="btn hi" id="bEx" aria-expanded="false">예시</button><ul id="exs" hidden></ul></div><button type="button" class="btn" id="bUndo" title="Ctrl+Z">되돌리기</button><button type="button" class="btn" id="bClr">모두 치우기</button></div>
+  </div>
+  <aside class="side" id="side">
+    <section class="card" id="cView"><h2>보기</h2><div id="tog"></div></section>
+    <section class="card" id="cTab" hidden><h2>전하의 좌표 <small>전하량 nC, 자리 m</small></h2><div class="tbw"><table><thead><tr><th></th><th>전하량</th><th class="ax">x</th><th class="ay">y</th><th class="az">z</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="tbf"><button type="button" class="btn" id="tP">+ 양전하</button><button type="button" class="btn" id="tN">− 음전하</button></div></section>
+  </aside>
+  <div class="cam" id="camb"><button type="button" class="btn sq" id="zO" aria-label="축소">−</button><button type="button" class="btn sq" id="zI" aria-label="확대">+</button><button type="button" class="btn" id="zF">처음 시점</button><span id="lk" hidden><button type="button" class="btn sq" data-k="x" style="color:#ff8a82" title="x축 쪽에서 보기">x</button><button type="button" class="btn sq" data-k="y" style="color:#7fe08c" title="y축 쪽에서 보기">y</button><button type="button" class="btn sq" data-k="z" style="color:#86bdff" title="위에서 내려다보기">z</button></span><button type="button" class="btn" id="to3">이 배치를 3D로</button></div>
+  <section class="read" id="read" hidden aria-label="측정점의 전위와 전기장"></section>
+  <p class="tip" id="tip"></p>
+  <div id="pop" class="pop" hidden role="dialog" aria-label="전하 고치기"></div>
+</div>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

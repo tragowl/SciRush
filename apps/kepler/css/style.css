@@ -1,4 +1,4 @@
-/* 케플러 법칙 시뮬레이터 — 과학뽕 LAB · (c) 2026 현석T · MIT */
+/* 케플러 법칙 시뮬레이터 — 과학뽕 LAB · (c) 2026 현석T · CC BY-NC 4.0 */
 :root{--pn:rgba(13,20,40,.9);--bd:rgba(130,155,205,.32);--tx:#e9eefa;--sf:#adbad6;--go:#ffcf4a;--ok:#6ff0a0;--cy:#5cc7ff;--pk:#ff9ec4;--mt:Cambria,'Times New Roman',serif}
 *{box-sizing:border-box} html,body{margin:0;height:100%;background:#050914;color:var(--tx);font-family:Pretendard,'Pretendard Variable','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden} button,input,select{font:inherit;color:inherit} h1,h2,p,dl,dd{margin:0;padding:0} button{cursor:pointer} .num{font-variant-numeric:tabular-nums} [hidden]{display:none!important}
 :is(button,input,select,[tabindex]):focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
