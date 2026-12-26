@@ -31,18 +31,18 @@
 <div class="hm" id="hm">
   <canvas id="gl"></canvas><canvas id="over" aria-label="행성과 달, 로켓의 궤도를 보여주는 3D 화면. 끌면 돌아가고 휠로 확대합니다"></canvas>
   <header class="hd">
-    <ol id="steps" aria-label="비행 단계"></ol>
+    <div class="lh"><div class="seg ms" id="ms" role="group" aria-label="비행 고르기"><button type="button" data-ms="moon">달 전이</button><button type="button" data-ms="geo">정지궤도</button><button type="button" data-ms="shape">궤도 형태 비교</button></div><ol id="steps" aria-label="비행 단계"></ol></div>
     <div class="time"><span class="num" id="clock">00:00:00</span><button type="button" id="wd" aria-label="시간 가속 낮추기" title="시간 가속 낮추기 ( , )">−</button><b class="num" id="warp">×1</b><button type="button" id="wu" aria-label="시간 가속 높이기" title="시간 가속 높이기 ( . )">+</button><button type="button" id="w1" title="시간 가속 해제 ( / )">×1</button><button type="button" id="pause" aria-pressed="false" title="Esc 또는 스페이스">일시정지</button></div>
   </header>
   <div class="side">
     <div class="seg" id="foc" role="group" aria-label="지도 중심" hidden><button type="button" data-f="ship" aria-pressed="false">로켓</button><button type="button" data-f="p" aria-pressed="true">행성</button><button type="button" data-f="m">달</button><button type="button" data-f="s">태양</button></div>
     <div class="seg" id="view" role="group" aria-label="큰 화면"><button type="button" data-v="ship">로켓</button><button type="button" data-v="map">지도 <kbd>M</kbd></button></div>
     <div class="zz"><button type="button" class="btn" id="zi" aria-label="확대">+</button><button type="button" class="btn" id="zo" aria-label="축소">−</button></div>
-    <button type="button" class="btn" id="demo" aria-pressed="false">시범 비행</button><button type="button" class="btn" id="help">조작키와 설정</button>
+    <button type="button" class="btn" id="help">조작키와 설정</button>
   </div>
   <section class="pn guide" data-p="guide" data-title="비행 안내">
-    <div class="seg ms" id="ms" role="group" aria-label="비행 고르기"><button type="button" data-ms="moon">달 전이</button><button type="button" data-ms="geo">정지궤도</button><button type="button" data-ms="land">달 착륙</button><button type="button" data-ms="shape">궤도 모양</button></div>
     <div id="guide"></div>
+    <div class="apb" id="apb"><b>오토파일럿</b><div><button type="button" class="btn" id="apN" title="이 단계만 자동으로 하고 다음 단계에서 조종을 넘겨줍니다">다음 단계까지</button><button type="button" class="btn" id="apA" title="마지막 단계까지 자동으로 비행합니다">끝까지</button><button type="button" class="btn" id="apX" hidden>끄고 직접 조종</button></div></div>
     <label class="sw" id="cutrow"><input type="checkbox" id="cut" role="switch" checked><span></span>목표 속도에서 엔진 자동 정지</label>
     <div id="speed" hidden><label for="k">출발 속도 <output class="num" id="ko"></output></label><input type="range" id="k" min="0.3" max="2" step="0.01" value="1"><div class="tk num" aria-hidden="true"><span style="left:41.2%">v₁</span><span style="left:65.5%">√2 v₁</span></div><div class="bs"><button type="button" class="btn" id="keep">이 궤도 남기기</button><button type="button" class="btn" id="wipe">지우기</button></div><label class="ck"><input type="checkbox" id="refs" checked> 원과 포물선 기준선</label></div>
   </section>
@@ -61,9 +61,9 @@
   <div id="toast" aria-live="polite"></div>
   <div class="cover" id="end" hidden><div class="card"><h1 id="et"></h1><p id="ed"></p><div class="bs"><button type="button" class="btn go" id="back"></button><button type="button" class="btn" id="again">처음부터</button></div></div></div>
   <div class="cover" id="intro"><div class="card"><h1>비행을 고르세요</h1>
-    <div class="pick" id="pick" role="group" aria-label="비행 고르기"><button type="button" data-ms="moon"><b>달 전이</b>주차궤도에서 호만 전이로 떠나 달 SOI에 진입하고, 근월점에서 감속해 달 궤도에 들어갑니다.</button><button type="button" data-ms="geo"><b>정지궤도 전이</b>두 번의 순행 분사로 정지궤도에 올라, 지상 기지 바로 위에 머뭅니다.</button><button type="button" data-ms="land"><b>달 착륙</b>낮은 달 궤도에서 내려와 수평 속도를 없애고, 엔진 출력으로 하강 속도를 조절해 달 표면에 섭니다.</button><button type="button" data-ms="shape"><b>속도와 궤도 모양</b>출발 속도에 따라 궤도가 원, 타원, 포물선, 쌍곡선으로 바뀌는 것을 봅니다.</button></div>
+    <div class="pick" id="pick" role="group" aria-label="비행 고르기"><button type="button" data-ms="moon"><b>달 전이</b>주차궤도에서 호만 전이로 떠나 달 궤도에 들어가고, 이어서 달 표면에 착륙합니다.</button><button type="button" data-ms="geo"><b>정지궤도</b>두 번의 순행 분사로 정지궤도에 올라, 지상 기지 바로 위에 머뭅니다.</button><button type="button" data-ms="shape"><b>궤도 형태 비교</b>출발 속도만 바꾸어 궤도가 원, 타원, 포물선, 쌍곡선으로 달라지는 것을 견줍니다.</button></div>
     <table class="keys"><tr><td><kbd>Shift</kbd> <kbd>Ctrl</kbd></td><td>출력 증가, 감소</td><td><kbd>Z</kbd> <kbd>X</kbd></td><td>최대 출력, 엔진 정지</td></tr><tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>기수 회전</td><td><kbd>T</kbd></td><td>SAS 켜기, 끄기</td></tr><tr><td><kbd>M</kbd></td><td>로켓, 지도 전환</td><td><kbd>,</kbd> <kbd>.</kbd></td><td>시간 가속 조절</td></tr></table>
-    <div class="bs"><button type="button" class="btn go" id="go">직접 조종</button><button type="button" class="btn" id="goDemo">시범 비행</button></div></div></div>
+    <div class="bs"><button type="button" class="btn go" id="go">직접 조종</button><button type="button" class="btn" id="goDemo">오토파일럿으로 보기</button></div></div></div>
 </div>
 <dialog id="dKeys" aria-labelledby="k1"><button type="button" class="x" aria-label="닫기">×</button><h1 id="k1">조작키와 설정</h1>
   <table class="keys two"><tr><td><kbd>Shift</kbd> <kbd>Ctrl</kbd></td><td>출력 증가, 감소 (왼쪽 키)</td><td><kbd>M</kbd></td><td>로켓, 지도 전환</td></tr><tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>최대 출력, 엔진 정지</td><td><kbd>Tab</kbd></td><td>지도 중심 바꾸기</td></tr><tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>기수 회전 (궤도면 안에서)</td><td><kbd>Backspace</kbd></td><td>지도 중심을 로켓으로</td></tr><tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>롤 회전</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>카메라 회전</td></tr><tr><td><kbd>T</kbd></td><td>SAS 켜기, 끄기</td><td><kbd>+</kbd> <kbd>−</kbd></td><td>확대, 축소 (휠도 됨)</td></tr><tr><td><kbd>G</kbd></td><td>착륙 다리 펴기, 접기</td><td>자세계 위 속도</td><td>눌러서 궤도, 지표 기준 바꾸기</td></tr><tr><td><kbd>Caps Lock</kbd></td><td>정밀 조종</td><td><kbd>F2</kbd></td><td>계기판 숨기기 (영상 찍을 때)</td></tr><tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd></td><td>시간 가속 낮추기, 높이기, 해제</td><td><kbd>F4</kbd></td><td>궤도선과 이름표 숨기기</td></tr><tr><td><kbd>Esc</kbd></td><td>일시정지 (스페이스도 됨)</td><td><kbd>F5</kbd> <kbd>F9</kbd></td><td>빠른 저장, 불러오기</td></tr></table>
@@ -78,7 +78,7 @@
   <p data-for="moon">달이 없다면 원지점에서 <b>가속</b>해야 원궤도가 됩니다. 하지만 달을 기준으로 보면 로켓은 탈출 속도보다 빠른 쌍곡선 궤도로 다가옵니다. 그래서 근월점에서 <b>감속</b>해야 달 궤도에 들어갑니다.</p>
   <h2>출발 속도와 궤도 모양</h2><p>궤도는 늘 행성의 중심을 초점으로 하는 2차 곡선입니다. 중심 방향에 수직으로 속도 v로 출발하면 이심률은 e = |(v / v₁)² − 1| 이고, v₁ = √(μ / r) 은 원궤도 속도입니다.</p>
   <table class="th"><tbody><tr><th>v &lt; v₁</th><td>타원, 출발점이 원지점</td><td>0 &lt; e &lt; 1</td></tr><tr><th>v = v₁</th><td>원</td><td>e = 0</td></tr><tr><th>v₁ &lt; v &lt; √2 v₁</th><td>타원, 출발점이 근지점</td><td>0 &lt; e &lt; 1</td></tr><tr><th>v = √2 v₁</th><td>포물선, 탈출 속도, ε = 0</td><td>e = 1</td></tr><tr><th>v &gt; √2 v₁</th><td>쌍곡선, ε &gt; 0</td><td>e &gt; 1</td></tr></tbody></table>
-  <h2>시뮬레이션 조건</h2><p>행성과 달의 크기는 지구와 달의 10분의 1이고 표면 중력은 같습니다. 달의 공전 반지름은 12,000 km, 행성의 자전 주기는 6시간으로 더 줄였습니다. 한 번에 한 천체의 중력만 계산하고, 중력권(SOI)을 넘으면 기준 천체를 바꿉니다. 공기 저항은 없고 운동은 한 평면 안에서만 일어납니다. ‘궤도 모양’에서는 행성의 중력만 계산합니다. 달 표면은 높낮이가 없는 매끈한 구로 계산하고, 행성에는 대기를 넣지 않아 착륙할 수 없습니다.</p></dialog>
+  <h2>시뮬레이션 조건</h2><p>행성과 달의 크기는 지구와 달의 10분의 1이고 표면 중력은 같습니다. 달의 공전 반지름은 12,000 km, 행성의 자전 주기는 6시간으로 더 줄였습니다. 한 번에 한 천체의 중력만 계산하고, 중력권(SOI)을 넘으면 기준 천체를 바꿉니다. 공기 저항은 없고 운동은 한 평면 안에서만 일어납니다. ‘궤도 형태 비교’에서는 행성의 중력만 계산합니다. 행성의 자전축은 궤도면에 수직이어서 궤도면이 곧 적도면입니다. 정지궤도에서는 공전 주기가 자전 주기와 0.3% 안으로 맞으면 도착한 것으로 보고, 남은 작은 오차는 실제 정지위성처럼 작은 추력기가 없애 줍니다. 달 표면은 높낮이가 없는 매끈한 구로 계산하고, 행성에는 대기를 넣지 않아 착륙할 수 없습니다.</p></dialog>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="app.js"></script>
 </body>
