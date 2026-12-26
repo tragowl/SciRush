@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  포물선 운동 분석기 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>포물선 운동 분석기 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="projectile-motion">
+    <meta name="description" content="새총으로 쏜 새의 위치를 일정한 시간 간격으로 x축과 y축에 그림자로 떨어뜨리고, 축에 남은 점을 x-t 그래프와 y-t 그래프로 바꾸어 봅니다. 발사 속력, 발사각, 중력 가속도, 시간 간격을 바꿀 수 있습니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="포물선 운동 분석기 | 과학뽕 LAB">
+    <meta property="og:description" content="새총으로 쏜 새의 위치를 일정한 시간 간격으로 x축과 y축에 그림자로 떨어뜨리고, 축에 남은 점을 x-t 그래프와 y-t 그래프로 바꾸어 봅니다. 발사 속력, 발사각, 중력 가속도, 시간 간격을 바꿀 수 있습니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/projectile-motion/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="pm" id="stage">
+  <section class="ctl" aria-label="발사 설정">
+    <div class="do"><button type="button" class="btn go" id="go" title="스페이스">발사</button><button type="button" class="btn" id="back" title="R">처음으로</button></div>
+    <button type="button" class="btn conv" id="conv" title="G" disabled>그래프로 바꾸기</button>
+    <div class="rows">
+      <div class="row"><span id="n_v"><i>v₀</i>발사 속력</span><div class="val"><input type="number" id="i_v" step="any" aria-labelledby="n_v"><em>m/s</em></div><input type="range" id="s_v" aria-labelledby="n_v"></div>
+      <div class="row"><span id="n_th"><i>θ</i>발사각</span><div class="val"><input type="number" id="i_th" step="any" aria-labelledby="n_th"><em>°</em></div><input type="range" id="s_th" aria-labelledby="n_th"></div>
+      <div class="row"><span id="n_g"><i>g</i>중력 가속도</span><div class="val"><input type="number" id="i_g" step="any" aria-labelledby="n_g"><em>m/s²</em></div><input type="range" id="s_g" aria-labelledby="n_g"><div class="seg" id="gs" role="group" aria-label="천체의 중력 가속도"><button type="button" data-g="1.6">달</button><button type="button" data-g="3.7">화성</button><button type="button" data-g="9.8">지구</button><button type="button" data-g="24.8">목성</button></div></div>
+      <div class="row"><span id="n_dt"><i>Δt</i>시간 간격</span><div class="val"><input type="number" id="i_dt" step="any" aria-labelledby="n_dt"><em>초</em></div><input type="range" id="s_dt" aria-labelledby="n_dt"></div>
+    </div>
+    <div class="sp"><span>재생 속도</span><div class="seg" id="rate" role="group" aria-label="재생 속도"><button type="button" data-r="0.25" aria-pressed="false">¼배</button><button type="button" data-r="0.5" aria-pressed="false">½배</button><button type="button" data-r="1" aria-pressed="true">1배</button><button type="button" data-r="3" aria-pressed="false">3배</button></div></div>
+    <div class="ck"><label><input type="checkbox" id="cVec"> 속도의 x, y 성분 보기</label><label><input type="checkbox" id="cCurve" checked> 그래프의 점을 선으로 잇기</label><label><input type="checkbox" id="cAuto"> 착지하면 바로 그래프로 바꾸기</label></div>
+    <button type="button" class="btn" id="table" disabled>표로 보기</button>
+    <div id="pastBox" hidden><div class="ph"><b>지난 결과와 견주기</b><button type="button" id="wipe">모두 지우기</button></div><ol id="past"></ol></div>
+  </section>
+  <div class="view"><canvas id="cv" aria-label="새총으로 쏜 새의 운동과, x축과 y축에 남은 위치를 바꾼 두 그래프. 새를 끌어 당기면 발사 속력과 발사각이 바뀝니다"></canvas>
+    <dl class="num rd"><div><dt>t</dt><dd><span id="rt"></span> s</dd></div><div class="cx"><dt>x</dt><dd><span id="rx"></span> m</dd></div><div class="cy"><dt>y</dt><dd><span id="ry"></span> m</dd></div></dl></div>
+</div>
+<dialog id="dTab" aria-labelledby="t1"><button type="button" class="x" aria-label="닫기">×</button><h1 id="t1">시각별 위치</h1><p id="cond" class="num"></p><div class="wrap"><table class="num"><thead><tr><th>t (s)</th><th>x (m)</th><th>y (m)</th><th>Δx (m)</th><th>Δy (m)</th></tr></thead><tbody id="tb"></tbody></table></div><div class="do"><button type="button" class="btn" id="copy">표 복사</button><span id="copied" aria-live="polite"></span></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>

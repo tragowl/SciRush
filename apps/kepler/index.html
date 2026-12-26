@@ -32,8 +32,9 @@
   <div class="sky" id="sky"><canvas id="gl"></canvas><canvas id="over" aria-label="항성과 행성의 궤도를 보여주는 3D 화면. 화살표 끝을 끌면 초기 속도가, 행성을 끌면 출발 위치가 바뀝니다"></canvas></div>
   <header class="hd">
     <div class="seg" id="tabs" role="group" aria-label="볼 내용"><button type="button" data-t="make">궤도 모양</button><button type="button" data-t="l1">제1법칙</button><button type="button" data-t="l2">제2법칙</button><button type="button" data-t="l3">제3법칙</button></div>
-    <div class="tools"><button type="button" class="btn" id="fit" title="모든 궤도가 보이게 (F)">전체 보기</button><button type="button" class="btn" id="top" title="궤도면을 바로 위에서 보기, 비스듬히 보기 (V)">위에서 보기</button><button type="button" class="btn" id="opt">표시와 도움말</button></div>
+    <div class="tools"><button type="button" class="btn" id="eye" aria-pressed="false" title="고른 행성에서 바라보기 (C)">1인칭 시점</button><button type="button" class="btn" id="fit" title="모든 궤도가 보이게 (F)">전체 보기</button><button type="button" class="btn" id="top" title="궤도면을 바로 위에서 보기, 비스듬히 보기 (V)">위에서 보기</button><button type="button" class="btn" id="opt">표시와 도움말</button></div>
   </header>
+  <div class="eyebar" id="eyebar" hidden><div class="who"><button type="button" id="prev" aria-label="이전 행성">‹</button><b id="whoN"></b><button type="button" id="next" aria-label="다음 행성">›</button></div><div class="seg" id="look" role="group" aria-label="바라보는 쪽"><button type="button" data-l="star" title="항성을 화면 가운데에 둡니다">항성</button><button type="button" data-l="go" title="행성이 나아가는 쪽을 봅니다">진행 방향</button><button type="button" data-l="fix" title="별 배경을 멈춰 두고 항성과 행성이 움직이는 것을 봅니다">별 배경 고정</button></div><dl class="num"><div><dt>겉보기 지름</dt><dd id="vd"></dd></div><div><dt>하루에 도는 각</dt><dd id="vw"></dd></div></dl></div>
   <div class="seg pick" id="pick" role="group" aria-label="아래 칸 고르기"><button type="button" data-k="set" aria-pressed="true">조건</button><button type="button" data-k="see" aria-pressed="false">관찰</button></div>
   <section class="pn set" data-p="set" data-title="처음 조건"><div class="in">
     <label class="ex">예시 불러오기<select id="ex"></select></label>
@@ -50,8 +51,8 @@
   <div class="set2"><label><input type="checkbox" id="sVec" checked> 속도 벡터</label><label><input type="checkbox" id="sForce"> 만유인력 벡터</label><label><input type="checkbox" id="sGrid" checked> 거리 눈금</label><label><input type="checkbox" id="sName" checked> 이름표와 숫자</label></div>
   <div class="bs"><button type="button" class="btn" id="bare">패널 숨기기 (F2)</button><button type="button" class="btn" id="layout">패널 배치 초기화</button></div>
   <h2>다루기</h2>
-  <table class="keys"><tbody><tr><td>화살표 끝 끌기</td><td>초기 속도의 크기와 방향</td></tr><tr><td>출발점 끌기</td><td>항성까지의 거리와 출발 위치</td></tr><tr><td>빈 곳 끌기, 휠</td><td>시점 회전, 확대와 축소</td></tr><tr><td>오른쪽 단추로 끌기</td><td>화면 옮기기</td></tr><tr><td><kbd>Space</kbd> <kbd>R</kbd></td><td>재생과 정지, 처음으로</td></tr><tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>느리게, 빠르게</td></tr><tr><td><kbd>F</kbd> <kbd>V</kbd></td><td>전체 보기, 위에서 보기</td></tr></tbody></table>
-  <h2>계산 조건</h2><p>길이를 AU, 시간을 년, 질량을 태양 질량(M☉)으로 재면 G = 4π² 이 되어 제3법칙이 a³ / T² = M 으로 간단해집니다. 이 앱의 숫자는 모두 이 단위로 직접 계산한 값입니다.</p><p>행성마다 항성과의 인력만 계산하고 행성끼리의 인력은 넣지 않았습니다. 운동은 항성을 기준으로 본 것이라, 행성이 아주 무거우면 a³ / T² 은 두 질량의 합 M + m 이 됩니다. 항성과 행성의 크기는 잘 보이도록 크게 그렸습니다. 충돌은 항성의 실제 반지름으로 판단합니다.</p></dialog>
+  <table class="keys"><tbody><tr><td>화살표 끝 끌기</td><td>초기 속도의 크기와 방향</td></tr><tr><td>출발점 끌기</td><td>항성까지의 거리와 출발 위치</td></tr><tr><td>빈 곳 끌기, 휠</td><td>시점 회전, 확대와 축소</td></tr><tr><td>오른쪽 단추로 끌기</td><td>화면 옮기기</td></tr><tr><td><kbd>Space</kbd> <kbd>R</kbd></td><td>재생과 정지, 처음으로</td></tr><tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>느리게, 빠르게</td></tr><tr><td><kbd>C</kbd></td><td>1인칭 시점 켜기와 끄기. 빈 곳을 끌면 둘러보고, 휠로 당겨 봅니다</td></tr><tr><td><kbd>F</kbd> <kbd>V</kbd></td><td>전체 보기, 위에서 보기</td></tr></tbody></table>
+  <h2>계산 조건</h2><p>길이를 AU, 시간을 년, 질량을 태양 질량(M☉)으로 재면 G = 4π² 이 되어 제3법칙이 a³ / T² = M 으로 간단해집니다. 이 앱의 숫자는 모두 이 단위로 직접 계산한 값입니다.</p><p>행성마다 항성과의 인력만 계산하고 행성끼리의 인력은 넣지 않았습니다. 운동은 항성을 기준으로 본 것이라, 행성이 아주 무거우면 a³ / T² 은 두 질량의 합 M + m 이 됩니다. 항성과 행성의 크기는 잘 보이도록 크게 그렸습니다. 충돌은 항성의 실제 반지름으로 판단합니다.</p><p>1인칭 시점에서 보이는 항성은 실제 겉보기 지름의 5배로 그립니다. 항성에 아주 가까운 행성에서는 화면에 들어오도록 배율을 줄입니다. 배율은 한 궤도 안에서 바뀌지 않아 가까울 때와 멀 때의 크기 비는 실제와 같습니다. 다른 행성은 점으로만 보일 만큼 작아 크게 그렸습니다.</p></dialog>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="app.js"></script>
 </body>
