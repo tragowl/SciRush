@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+  생명시스템 동역학 실험실 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>생명시스템 동역학 실험실 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="biodynamics">
+    <meta name="description" content="생물의 수와 유전자의 비율이 시간에 따라 어떻게 변하는지 수식으로 계산해 봅니다. 말라리아의 균형선택, 항생제와 내성균, 포식자와 피식자, 백신접종과 집단면역을 직접 실험합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="생명시스템 동역학 실험실 | 과학뽕 LAB">
+    <meta property="og:description" content="생물의 수와 유전자의 비율이 시간에 따라 어떻게 변하는지 수식으로 계산해 봅니다. 말라리아의 균형선택, 항생제와 내성균, 포식자와 피식자, 백신접종과 집단면역을 직접 실험합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/biodynamics/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="lesson">
+  <div class="top"><ol class="steps" id="steps"></ol><button type="button" class="btn" id="infoB" aria-haspopup="dialog" aria-expanded="false">정보</button></div>
+  <div class="set" id="set"></div>
+  <div class="run" id="run"></div>
+  <div class="work">
+    <aside class="model" id="model"><div id="mdl"></div><p class="say" id="say" aria-live="polite"></p></aside>
+    <main class="stage">
+      <section class="pane"><div class="box pic"><canvas id="mv3" role="img" aria-label="태어난 사람들의 유전자형"></canvas></div><div class="box"><div class="hd"><h3>유전자의 비율 변화</h3><span class="op" id="mo1"></span></div><canvas id="mv1" role="img" aria-label="유전자의 비율 변화 그래프"></canvas></div><div class="box"><div class="hd"><h3>어느 유전자가 더 유리한가</h3><span class="op" id="mo2"></span></div><canvas id="mv2" role="img" aria-label="어느 유전자가 더 유리한가 그래프"></canvas></div></section>
+      <section class="pane" hidden><div class="box pic"><canvas id="bv3" role="img" aria-label="배양 접시의 세균"></canvas></div><div class="box"><div class="hd"><h3>세균 수의 변화 <small><i></i>항생제를 쓴 동안</small></h3><span class="op" id="bo1"></span></div><canvas id="bv1" role="img" aria-label="세균 수의 변화 그래프"></canvas></div><div class="box"><div class="hd"><h3>내성균의 비율</h3><span class="op" id="bo2"></span></div><canvas id="bv2" role="img" aria-label="내성균의 비율 그래프"></canvas></div></section>
+      <section class="pane" hidden><div class="box pic"><canvas id="pv3" role="img" aria-label="풀밭의 토끼와 여우"></canvas></div><div class="box"><div class="hd"><h3>개체 수의 변화</h3><span class="op" id="po1"></span></div><canvas id="pv1" role="img" aria-label="개체 수의 변화 그래프"></canvas></div><div class="box"><div class="hd"><h3>토끼와 여우의 관계</h3><span class="op" id="po2"></span></div><canvas id="pv2" class="pick" role="img" aria-label="토끼와 여우의 관계 그래프"></canvas></div></section>
+      <section class="pane" hidden><div class="box pic"><canvas id="vv3" role="img" aria-label="마을 사람들의 상태"></canvas></div><div class="box"><div class="hd"><h3>유행의 진행</h3><span class="op" id="vo1"></span></div><canvas id="vv1" role="img" aria-label="유행의 진행 그래프"></canvas></div><div class="box"><div class="hd"><h3>접종률과 감염 확률</h3><span class="op" id="vo2"></span></div><canvas id="vv2" class="pick" role="img" aria-label="접종률과 감염 확률 그래프"></canvas></div></section>
+    </main>
+  </div>
+</div>
+<div class="info" id="info" role="dialog" aria-label="정보" hidden><header><h2></h2><button type="button" aria-label="닫기">×</button></header><div></div></div>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

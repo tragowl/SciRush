@@ -85,12 +85,12 @@
     <div id="simbar">
       <button class="run" id="bRun" title="실행·멈춤 (P)"></button>
       <div class="dd"><button class="tb line" id="bReset" title="초기화 방법 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>초기화 ▾</button><div class="menu wide" id="mReset"><button data-r="time"><b>시간만 처음부터</b><small>축전기·코일을 비우고 0초부터 다시</small></button><button data-r="vals"><b>값과 스위치를 처음대로</b><small>그린 회로는 그대로 두고 바꾼 값만 되돌리기</small></button><button data-r="all"><b>모두 지우기</b><small>빈 화면에서 새로 그리기</small></button></div></div>
-      <label class="fld" title="시간이 흐르는 빠르기"><select id="sSpeed"><option value="10">10배 빠르게</option><option value="1" selected>실제 속도</option><option value="0.1">10배 느리게</option><option value="0.01">100배 느리게</option><option value="0.001">1000배 느리게</option></select></label>
+      <label class="fld" title="시간 배속"><select id="sSpeed"><option value="10">10배 빠르게</option><option value="1" selected>실제 속도</option><option value="0.1">10배 느리게</option><option value="0.01">100배 느리게</option><option value="0.001">1000배 느리게</option></select></label>
       <span id="clock">0.0 s</span>
       <span id="note"></span>
       <span class="spacer"></span>
       <div class="seg" id="sFlow" title="움직이는 점이 나타내는 것"><button data-v="current">전류 방향</button><button data-v="electron">전자 이동</button><button data-v="off">끔</button></div>
-      <label class="fld" title="점이 움직이는 빠르기만 바뀝니다">빠르기 <input type="range" id="sRate" min="-1" max="1" step="0.05" value="0"></label>
+      <label class="fld" title="점의 이동 속도만 바뀝니다">속도 <input type="range" id="sRate" min="-1" max="1" step="0.05" value="0"></label>
       <label class="chk in"><input type="checkbox" id="sPot">전위 색</label>
       <label class="chk in"><input type="checkbox" id="sVals" checked>값 표시</label>
     </div>

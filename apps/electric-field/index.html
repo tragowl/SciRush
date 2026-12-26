@@ -32,17 +32,17 @@
   <canvas id="gl" hidden></canvas><canvas id="cv" tabindex="0" aria-label="전하를 놓고 옮기는 화면"></canvas>
   <div class="bar">
     <div class="mode" role="group" aria-label="평면과 공간"><button type="button" id="m2" aria-pressed="true">2D 평면</button><button type="button" id="m3" aria-pressed="false">3D 공간</button></div>
-    <div class="put"><button type="button" class="qb pos" id="aP"><i>+</i>양전하</button><button type="button" class="qb neg" id="aN"><i>−</i>음전하</button><button type="button" class="qb prb" id="aM" aria-pressed="false" title="그 자리의 전위와 전기장을 잽니다"><i></i>측정점</button></div>
-    <div class="act"><div class="exw"><button type="button" class="btn hi" id="bEx" aria-expanded="false">예시</button><ul id="exs" hidden></ul></div><button type="button" class="btn" id="bUndo" title="Ctrl+Z">되돌리기</button><button type="button" class="btn" id="bClr">모두 치우기</button></div>
+    <div class="put"><button type="button" class="qb pos" id="aP"><i>+</i>양전하</button><button type="button" class="qb neg" id="aN"><i>−</i>음전하</button><button type="button" class="qb prb" id="aM" aria-pressed="false" title="해당 위치의 전위와 전기장을 측정합니다"><i></i>측정점</button></div>
+    <div class="act"><div class="exw"><button type="button" class="btn hi" id="bEx" aria-expanded="false">예시</button><ul id="exs" hidden></ul></div><button type="button" class="btn" id="bUndo" title="Ctrl+Z">되돌리기</button><button type="button" class="btn" id="bClr">초기화</button></div>
   </div>
   <aside class="side" id="side">
-    <section class="card" id="cView"><h2>보기</h2><div id="tog"></div></section>
-    <section class="card" id="cTab" hidden><h2>전하의 좌표 <small>전하량 nC, 자리 m</small></h2><div class="tbw"><table><thead><tr><th></th><th>전하량</th><th class="ax">x</th><th class="ay">y</th><th class="az">z</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="tbf"><button type="button" class="btn" id="tP">+ 양전하</button><button type="button" class="btn" id="tN">− 음전하</button></div></section>
+    <section class="card" id="cView"><h2>표시</h2><div id="tog"></div></section>
+    <section class="card" id="cTab" hidden><h2>전하의 좌표 <small>전하량 nC, 위치 m</small></h2><div class="tbw"><table><thead><tr><th></th><th>전하량</th><th class="ax">x</th><th class="ay">y</th><th class="az">z</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="tbf"><button type="button" class="btn" id="tP">+ 양전하</button><button type="button" class="btn" id="tN">− 음전하</button></div></section>
   </aside>
-  <div class="cam" id="camb"><button type="button" class="btn sq" id="zO" aria-label="축소">−</button><button type="button" class="btn sq" id="zI" aria-label="확대">+</button><button type="button" class="btn" id="zF">처음 시점</button><span id="lk" hidden><button type="button" class="btn sq" data-k="x" style="color:#ff8a82" title="x축 쪽에서 보기">x</button><button type="button" class="btn sq" data-k="y" style="color:#7fe08c" title="y축 쪽에서 보기">y</button><button type="button" class="btn sq" data-k="z" style="color:#86bdff" title="위에서 내려다보기">z</button></span><button type="button" class="btn" id="to3">이 배치를 3D로</button></div>
+  <div class="cam" id="camb"><button type="button" class="btn sq" id="zO" aria-label="축소">−</button><button type="button" class="btn sq" id="zI" aria-label="확대">+</button><button type="button" class="btn" id="zF">처음 시점</button><span id="lk" hidden><button type="button" class="btn sq" data-k="x" style="color:#ff8a82" title="x축 방향에서 보기">x</button><button type="button" class="btn sq" data-k="y" style="color:#7fe08c" title="y축 방향에서 보기">y</button><button type="button" class="btn sq" data-k="z" style="color:#86bdff" title="위에서 내려다보기">z</button></span><button type="button" class="btn" id="to3">이 배치를 3D로</button></div>
   <section class="read" id="read" hidden aria-label="측정점의 전위와 전기장"></section>
   <p class="tip" id="tip"></p>
-  <div id="pop" class="pop" hidden role="dialog" aria-label="전하 고치기"></div>
+  <div id="pop" class="pop" hidden role="dialog" aria-label="전하 설정"></div>
 </div>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="app.js"></script>

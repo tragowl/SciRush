@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  경사하강법 탐구 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>경사하강법 탐구 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="gradient-descent">
+    <meta name="description" content="함수의 최솟값을 찾는 경사하강법을 배웁니다. 허블 법칙 자료의 추세선을 구해 수학적 피팅과 비교하고, 3차원 화산 지형에서 공을 굴려 봅니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="경사하강법 탐구 | 과학뽕 LAB">
+    <meta property="og:description" content="함수의 최솟값을 찾는 경사하강법을 배웁니다. 허블 법칙 자료의 추세선을 구해 수학적 피팅과 비교하고, 3차원 화산 지형에서 공을 굴려 봅니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/gradient-descent/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="lesson">
+  <div class="top"><ol class="steps" id="steps"></ol></div>
+  <div class="work">
+    <aside class="rail" id="rail"></aside>
+    <main class="stage">
+      <section class="pane" id="p0"><div class="box"><canvas id="cv1" aria-label="곡선 위의 공. 끌어서 출발점을 정합니다"></canvas></div><div class="box"><h3>반복 횟수에 따른 높이</h3><canvas id="cv2"></canvas></div></section>
+      <section class="pane" id="p1" hidden><div class="box b1"><canvas id="hv1" aria-label="은하의 거리와 후퇴 속도, 지금의 직선"></canvas></div><div class="box"><h3>기울기에 따른 오차</h3><canvas id="hv2"></canvas></div><div class="box"><h3>반복 횟수에 따른 오차</h3><canvas id="hv3"></canvas></div><div id="hC"></div></section>
+      <section class="pane" id="p2" hidden><div class="v3"><canvas id="gl" aria-label="화산의 3차원 지형. 누르면 공이 놓입니다"></canvas><span id="zT"></span><div class="vs"><button type="button" class="btn" data-view="home">처음 시점</button><button type="button" class="btn" data-view="top">위에서</button><button type="button" class="btn" data-view="low">옆에서</button></div><div id="edgeT" hidden><span>← 지어낸 지형</span><span>실제 높이 →</span></div><p class="no3" id="no3" hidden>이 브라우저에서는 3차원 화면을 그릴 수 없습니다.</p></div><div class="box"><h3>반복 횟수에 따른 높이</h3><canvas id="lv"></canvas></div></section>
+    </main>
+  </div>
+</div>
+<dialog id="dlg"><h2>자료 보기·바꾸기</h2><p>한 줄에 x와 y를 하나씩 적습니다. 엑셀에서 두 열을 복사해 붙여 넣어도 됩니다.</p><textarea id="dT" spellcheck="false" aria-label="자료"></textarea><p class="er" id="dE" role="alert"></p><form method="dialog" class="do"><button type="button" class="btn" id="dHb">허블 자료로</button><button class="btn">닫기</button><button type="button" class="btn main" id="dOk">이 자료로 하기</button></form></dialog>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  푸리에 변환 진동형 데이터분석 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>푸리에 변환 진동형 데이터분석 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="fourier">
+    <meta name="description" content="복잡한 파형 속에 어떤 진동수의 파동이 들어 있는지 찾아내는 푸리에 변환을 배웁니다. 직접 녹음한 소리와 실제 지진파를 FFT로 분석하며 예제를 풀어 봅니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="푸리에 변환 진동형 데이터분석 | 과학뽕 LAB">
+    <meta property="og:description" content="복잡한 파형 속에 어떤 진동수의 파동이 들어 있는지 찾아내는 푸리에 변환을 배웁니다. 직접 녹음한 소리와 실제 지진파를 FFT로 분석하며 예제를 풀어 봅니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/fourier/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="lesson">
+  <div class="top"><ol class="steps" id="steps"></ol></div>
+  <div class="work">
+    <aside class="rail" id="rail"></aside>
+    <main class="stage">
+      <section class="pane" id="p0"><div class="box b1"><canvas id="mv1" aria-label="시간과 진동수의 두 방향에서 본 파형"></canvas><span id="mT"></span><div class="turn"><button type="button" class="btn" id="mF">시간 쪽에서 보기</button><input type="range" id="mR" min="0" max="90" step="0.5" aria-label="보는 방향"><button type="button" class="btn" id="mSd">진동수 쪽에서 보기</button></div></div><div class="box"><canvas id="mv2"></canvas></div><div class="box"><canvas id="mv3"></canvas></div></section>
+      <section class="pane" id="p1" hidden><div class="box"><canvas id="ev1" aria-label="이어 붙인 원이 돌며 그리는 파형이나 그림"></canvas></div><div class="box"><canvas id="ev2"></canvas></div></section>
+      <section class="pane" id="p2" hidden><div class="box sel"><canvas id="sv1" aria-label="소리의 파형. 드래그해 분석 구간을 선택합니다"></canvas><p class="drag">마우스 드래그로 분석 구간을 선택하세요! <small>두 번 누르면 전체 선택</small></p></div><div class="box"><canvas id="sv2" aria-label="진동수별 진폭. 끌면 그 범위를 지웁니다"></canvas><button type="button" class="btn" id="cutB" hidden>지운 범위 되돌리기</button><span class="hnt">드래그하면 그 범위의 진동수를 지웁니다</span></div><div class="box"><canvas id="sv3" aria-label="시간에 따라 달라지는 진동수"></canvas></div></section>
+      <section class="pane" id="p3" hidden><div class="box sel w"><canvas id="qv1" aria-label="지진 기록. 드래그해 분석 구간을 선택합니다"></canvas><p class="drag">마우스 드래그로 분석 구간을 선택하세요! <small>두 번 누르면 전체 선택</small></p></div><div class="box"><canvas id="qv2" aria-label="선택한 구간을 확대한 파형. 드래그해 주기를 측정합니다"></canvas></div><div class="box"><canvas id="qv3" aria-label="선택한 구간의 진동수"></canvas></div><div class="box w"><canvas id="qv4" aria-label="시간에 따라 달라지는 진동수"></canvas></div></section>
+    </main>
+  </div>
+</div>
+<input type="file" id="fIn" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg" hidden><input type="file" id="mIn" accept=".mseed,.miniseed,.ms,.seed" hidden>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
