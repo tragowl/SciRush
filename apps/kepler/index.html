@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  케플러 법칙 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>케플러 법칙 시뮬레이터 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="kepler">
+    <meta name="description" content="항성의 질량과 행성의 질량, 출발 거리, 초기 속도 벡터를 정하면 어떤 궤도가 되는지 봅니다. 타원 궤도, 같은 시간에 쓸고 가는 면적, 주기와 장반경의 관계를 숫자와 그래프로 확인합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="케플러 법칙 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="항성의 질량과 행성의 질량, 출발 거리, 초기 속도 벡터를 정하면 어떤 궤도가 되는지 봅니다. 타원 궤도, 같은 시간에 쓸고 가는 면적, 주기와 장반경의 관계를 숫자와 그래프로 확인합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/kepler/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="kp" id="kp">
+  <div class="sky" id="sky"><canvas id="gl"></canvas><canvas id="over" aria-label="항성과 행성의 궤도를 보여주는 3D 화면. 화살표 끝을 끌면 초기 속도가, 행성을 끌면 출발 위치가 바뀝니다"></canvas></div>
+  <header class="hd">
+    <div class="seg" id="tabs" role="group" aria-label="볼 내용"><button type="button" data-t="make">궤도 모양</button><button type="button" data-t="l1">제1법칙</button><button type="button" data-t="l2">제2법칙</button><button type="button" data-t="l3">제3법칙</button></div>
+    <div class="tools"><button type="button" class="btn" id="fit" title="모든 궤도가 보이게 (F)">전체 보기</button><button type="button" class="btn" id="top" title="궤도면을 바로 위에서 보기, 비스듬히 보기 (V)">위에서 보기</button><button type="button" class="btn" id="opt">표시와 도움말</button></div>
+  </header>
+  <div class="seg pick" id="pick" role="group" aria-label="아래 칸 고르기"><button type="button" data-k="set" aria-pressed="true">조건</button><button type="button" data-k="see" aria-pressed="false">관찰</button></div>
+  <section class="pn set" data-p="set" data-title="처음 조건"><div class="in">
+    <label class="ex">예시 불러오기<select id="ex"></select></label>
+    <div class="grp" id="gStar"></div>
+    <div class="chips" id="chips" role="group" aria-label="행성 고르기"></div>
+    <div class="grp" id="gPlanet"></div>
+    <div class="q" role="group" aria-label="초기 속도 바로 맞추기"><button type="button" data-q="c" title="지금 거리에서 원궤도가 되는 속도">원궤도</button><button type="button" data-q="e" title="지금 거리에서의 탈출 속도">탈출 속도</button><button type="button" data-q="n" title="반지름에 수직인 방향">수직 방향</button></div>
+    <div class="q two"><button type="button" id="dup" title="같은 조건의 행성을 하나 더 만들어 속도만 바꿔 견주기">이 행성 복제</button><button type="button" id="del">지우기</button></div>
+  </div></section>
+  <section class="pn see" data-p="see" data-title="궤도 정보"><div class="in" id="see"></div></section>
+  <div class="pn play"><button type="button" class="btn go" id="run" title="스페이스"></button><button type="button" class="btn" id="zero" title="처음으로 (R)">처음으로</button><div class="tm"><span>지난 시간</span><b class="num" id="clock"></b></div><div class="rt"><button type="button" id="slow" aria-label="느리게" title="느리게 ( , )">−</button><span class="num" id="rate"></span><button type="button" id="fast" aria-label="빠르게" title="빠르게 ( . )">+</button></div></div>
+</div>
+<dialog id="dOpt" aria-labelledby="o1"><button type="button" class="x" aria-label="닫기">×</button><h1 id="o1">표시와 도움말</h1>
+  <div class="set2"><label><input type="checkbox" id="sVec" checked> 속도 벡터</label><label><input type="checkbox" id="sForce"> 만유인력 벡터</label><label><input type="checkbox" id="sGrid" checked> 거리 눈금</label><label><input type="checkbox" id="sName" checked> 이름표와 숫자</label></div>
+  <div class="bs"><button type="button" class="btn" id="bare">패널 숨기기 (F2)</button><button type="button" class="btn" id="layout">패널 배치 초기화</button></div>
+  <h2>다루기</h2>
+  <table class="keys"><tbody><tr><td>화살표 끝 끌기</td><td>초기 속도의 크기와 방향</td></tr><tr><td>출발점 끌기</td><td>항성까지의 거리와 출발 위치</td></tr><tr><td>빈 곳 끌기, 휠</td><td>시점 회전, 확대와 축소</td></tr><tr><td>오른쪽 단추로 끌기</td><td>화면 옮기기</td></tr><tr><td><kbd>Space</kbd> <kbd>R</kbd></td><td>재생과 정지, 처음으로</td></tr><tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>느리게, 빠르게</td></tr><tr><td><kbd>F</kbd> <kbd>V</kbd></td><td>전체 보기, 위에서 보기</td></tr></tbody></table>
+  <h2>계산 조건</h2><p>길이를 AU, 시간을 년, 질량을 태양 질량(M☉)으로 재면 G = 4π² 이 되어 제3법칙이 a³ / T² = M 으로 간단해집니다. 이 앱의 숫자는 모두 이 단위로 직접 계산한 값입니다.</p><p>행성마다 항성과의 인력만 계산하고 행성끼리의 인력은 넣지 않았습니다. 운동은 항성을 기준으로 본 것이라, 행성이 아주 무거우면 a³ / T² 은 두 질량의 합 M + m 이 됩니다. 항성과 행성의 크기는 잘 보이도록 크게 그렸습니다. 충돌은 항성의 실제 반지름으로 판단합니다.</p></dialog>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
