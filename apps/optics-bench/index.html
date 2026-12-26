@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  광학벤치 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>광학벤치 시뮬레이터 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="optics-bench">
+    <meta name="description" content="허니콤 광학 테이블 위에 레이저, 렌즈, 거울, 반거울, 프리즘, 슬릿, 편광필름, 스크린을 3차원으로 놓고 실험합니다. 마이켈슨 간섭계, 이중 슬릿, 양자 지우개까지 빛의 위상과 편광을 실제로 계산해 보여 줍니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="광학벤치 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="허니콤 광학 테이블 위에 레이저, 렌즈, 거울, 반거울, 프리즘, 슬릿, 편광필름, 스크린을 3차원으로 놓고 실험합니다. 마이켈슨 간섭계, 이중 슬릿, 양자 지우개까지 빛의 위상과 편광을 실제로 계산해 보여 줍니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/optics-bench/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="ob" id="ob">
+  <canvas id="gl"></canvas><canvas id="cv" tabindex="0" aria-label="3D 광학 실험대"></canvas>
+  <div class="bar">
+    <div class="exw"><button type="button" class="btn hi" id="bEx" aria-expanded="false">실험 고르기</button><ul id="exs" hidden></ul></div>
+    <span class="now" id="now"></span>
+    <div class="act"><button type="button" class="btn" id="bLamp" aria-pressed="true">실내등</button><button type="button" class="btn" id="bBeam" aria-pressed="true">빛길 보기</button><button type="button" class="btn" id="bName" aria-pressed="true">이름표</button><button type="button" class="btn" id="bSnap" aria-pressed="true" title="25 mm 간격의 구멍에 맞춰 놓습니다">구멍에 맞추기</button><i></i><button type="button" class="btn" id="bSave">저장</button><button type="button" class="btn" id="bOpen">불러오기</button><button type="button" class="btn" id="bUndo" title="Ctrl+Z">되돌리기</button><button type="button" class="btn" id="bClr">모두 치우기</button></div>
+  </div>
+  <aside class="pal" id="pal" aria-label="장치"></aside>
+  <section class="card guide" id="guide" hidden></section>
+  <section class="card scr" id="scr" hidden aria-label="스크린 확대"><header><b id="sT">스크린</b><span class="tabs" id="sTabs"></span><button type="button" class="x" id="sX" aria-label="접기">−</button></header>
+    <div class="in"><canvas id="sC" width="384" height="384"></canvas><canvas id="sG" width="576" height="120" aria-label="가운데 가로줄의 밝기 그래프"></canvas>
+      <div class="ln"><span class="seg" id="sM"><button type="button" data-v="0" aria-pressed="true">빛의 세기</button><button type="button" data-v="1" aria-pressed="false">광자 하나씩</button></span><span class="seg" id="sZ"></span></div>
+      <div class="ln" id="lW"><label class="rg">밝기 <input type="range" id="sB" min="-3" max="4" step="0.1" value="0"></label><button type="button" class="btn sm" id="sF" aria-pressed="false" title="지금 노출을 그대로 두고 밝기를 견줍니다">노출 고정</button></div>
+      <div class="ln" id="lP" hidden><label class="rg">1초에 <input type="range" id="sR" min="0" max="4.5" step="0.1" value="3.3"><b id="sRt"></b></label><button type="button" class="btn sm" id="sE">지우기</button></div>
+      <p id="sI"></p></div></section>
+  <div class="cam"><button type="button" class="btn sq" id="zO" aria-label="축소">−</button><button type="button" class="btn sq" id="zI" aria-label="확대">+</button><button type="button" class="btn" data-v="all">처음 시점</button><button type="button" class="btn" data-v="top">위에서</button><button type="button" class="btn" data-v="low">옆에서</button></div>
+  <dialog id="dSave" class="dlg"><form method="dialog"><h2>실험 저장</h2><label>이름 <input type="text" id="svN" maxlength="40" autocomplete="off"></label><div class="do"><button type="button" class="btn hi" id="svB">이 브라우저에 저장</button><button type="button" class="btn" id="svF">파일로 저장</button><button class="btn">닫기</button></div><p>파일로 저장하면 다른 컴퓨터에서도 열 수 있습니다.</p></form></dialog>
+  <dialog id="dOpen" class="dlg"><form method="dialog"><h2>실험 불러오기</h2><ul id="opL"></ul><div class="do"><button type="button" class="btn hi" id="opF">파일 열기</button><button class="btn">닫기</button></div></form></dialog><input type="file" id="fIn" accept=".json,application/json" hidden>
+  <p class="toast" id="toast" role="status" hidden></p>
+  <div id="pop" class="pop" hidden role="dialog" aria-label="장치 설정"></div>
+</div>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
