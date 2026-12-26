@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  광학 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: MIT
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>광학 시뮬레이터 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="optics-lab">
+    <meta name="description" content="물체와 렌즈, 거울을 마음대로 놓고 끌어 옮기며 상이 어디에 어떤 모습으로 생기는지 봅니다. 광선과 함께 렌즈 방정식 1/a + 1/b = 1/f 이 숫자로 풀리고, 실상과 허상, 정립과 도립, 배율이 바로 나옵니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="광학 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="물체와 렌즈, 거울을 마음대로 놓고 끌어 옮기며 상이 어디에 어떤 모습으로 생기는지 봅니다. 광선과 함께 렌즈 방정식 1/a + 1/b = 1/f 이 숫자로 풀리고, 실상과 허상, 정립과 도립, 배율이 바로 나옵니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/optics-lab/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="ol">
+  <div class="top"><div class="tray" id="tray" role="group" aria-label="놓을 것 고르기"></div>
+    <div class="act"><div class="exw"><button type="button" class="btn dark" id="bEx" aria-expanded="false">예시</button><ul id="exs" hidden></ul></div><button type="button" class="btn" id="bUndo" title="Ctrl+Z">되돌리기</button><button type="button" class="btn" id="bClr">모두 치우기</button></div></div>
+  <div class="mid"><canvas id="cv" tabindex="0" aria-label="광학대. 물체와 렌즈, 거울을 끌어 옮기고, 클릭하면 값을 고칠 수 있습니다"></canvas>
+    <div class="opt"><label><input type="checkbox" id="cRay" checked> 광선</label><label><input type="checkbox" id="cDist" checked> 거리</label></div>
+    <div class="zoom"><button type="button" class="btn sq" id="zO" aria-label="축소">−</button><button type="button" class="btn sq" id="zI" aria-label="확대">＋</button><button type="button" class="btn" id="zF">전체 보기</button></div>
+    <ul class="leg" id="leg"></ul>
+    <div id="pop" class="pop" hidden role="dialog" aria-label="값 고치기"></div></div>
+  <section class="eq" id="eq" aria-label="방정식과 결과" aria-live="off"></section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

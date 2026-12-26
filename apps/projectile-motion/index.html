@@ -31,7 +31,7 @@
 <div class="pm" id="stage">
   <section class="ctl" aria-label="발사 설정">
     <div class="do"><button type="button" class="btn go" id="go" title="스페이스">발사</button><button type="button" class="btn" id="back" title="R">처음으로</button></div>
-    <button type="button" class="btn conv" id="conv" title="G" disabled>그래프로 바꾸기</button>
+    <button type="button" class="btn conv" id="conv" title="G" disabled>축의 점으로 되돌리기</button>
     <div class="rows">
       <div class="row"><span id="n_v"><i>v₀</i>발사 속력</span><div class="val"><input type="number" id="i_v" step="any" aria-labelledby="n_v"><em>m/s</em></div><input type="range" id="s_v" aria-labelledby="n_v"></div>
       <div class="row"><span id="n_th"><i>θ</i>발사각</span><div class="val"><input type="number" id="i_th" step="any" aria-labelledby="n_th"><em>°</em></div><input type="range" id="s_th" aria-labelledby="n_th"></div>
@@ -39,7 +39,7 @@
       <div class="row"><span id="n_dt"><i>Δt</i>시간 간격</span><div class="val"><input type="number" id="i_dt" step="any" aria-labelledby="n_dt"><em>초</em></div><input type="range" id="s_dt" aria-labelledby="n_dt"></div>
     </div>
     <div class="sp"><span>재생 속도</span><div class="seg" id="rate" role="group" aria-label="재생 속도"><button type="button" data-r="0.25" aria-pressed="false">¼배</button><button type="button" data-r="0.5" aria-pressed="false">½배</button><button type="button" data-r="1" aria-pressed="true">1배</button><button type="button" data-r="3" aria-pressed="false">3배</button></div></div>
-    <div class="ck"><label><input type="checkbox" id="cVec"> 속도의 x, y 성분 보기</label><label><input type="checkbox" id="cCurve" checked> 그래프의 점을 선으로 잇기</label><label><input type="checkbox" id="cAuto"> 착지하면 바로 그래프로 바꾸기</label></div>
+    <div class="ck"><label><input type="checkbox" id="cVec"> 속도의 x, y 성분 보기</label><label><input type="checkbox" id="cCurve" checked> 그래프의 점을 선으로 잇기</label></div>
     <button type="button" class="btn" id="table" disabled>표로 보기</button>
     <div id="pastBox" hidden><div class="ph"><b>지난 결과와 견주기</b><button type="button" id="wipe">모두 지우기</button></div><ol id="past"></ol></div>
   </section>
