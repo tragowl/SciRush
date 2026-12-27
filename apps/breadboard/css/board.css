@@ -74,3 +74,5 @@ header .tabs{height:100%}
 .views .sw{display:flex;align-items:center;gap:7px;height:29px;padding:0 11px 0 7px;border:1px solid var(--line2);border-radius:7px;background:rgba(255,255,255,.93);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;user-select:none}
 .views .sw input{position:absolute;opacity:0;width:1px;height:1px} .views .sw i{position:relative;width:34px;height:19px;border-radius:10px;background:#b4bfcd;transition:background .15s} .views .sw i::after{content:'';position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s}
 .views .sw input:checked+i{background:#1d5bd8} .views .sw input:checked+i::after{transform:translateX(15px)} .views .sw input:focus-visible+i{outline:3px solid #7fa8ff;outline-offset:2px}
+.srep th{text-align:left;font-size:12px;color:var(--muted);padding:4px 6px;white-space:nowrap}.srep td:nth-child(2),.srep td:nth-child(3){white-space:nowrap}
+#mTbl{width:300px}#mTbl .hint{white-space:normal;line-height:1.55}
