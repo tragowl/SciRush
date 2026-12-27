@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  열기관 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>열기관 시뮬레이터 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="heat-engine">
+    <meta name="description" content="고열원에서 받은 열이 자동차의 운동 에너지가 되고, 나머지는 저열원으로 빠져나가는 과정을 3D로 봅니다. 카르노, 등적·등압, 스털링 기관과 가솔린·디젤 기관의 과정이 P-V 그래프와 함께 움직이며 열역학 제1법칙과 열효율을 확인합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="열기관 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="고열원에서 받은 열이 자동차의 운동 에너지가 되고, 나머지는 저열원으로 빠져나가는 과정을 3D로 봅니다. 카르노, 등적·등압, 스털링 기관과 가솔린·디젤 기관의 과정이 P-V 그래프와 함께 움직이며 열역학 제1법칙과 열효율을 확인합니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/heat-engine/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="lesson">
+  <div class="set">
+    <div class="ctl"><span class="nm">열기관</span><div class="seg" data-s="kind"><button type="button" data-v="carnot">카르노</button><button type="button" data-v="square">등적·등압</button><button type="button" data-v="stirling">스털링</button><button type="button" data-v="otto">가솔린</button><button type="button" data-v="diesel">디젤</button></div></div>
+    <label class="ctl g" data-for="carnot stirling"><span class="nm">고열원 온도</span><span class="vl"><input type="range" data-k="TH" min="450" max="900" step="50"><output data-o="TH"></output></span></label>
+    <label class="ctl g" data-for="carnot stirling"><span class="nm">저열원 온도</span><span class="vl"><input type="range" data-k="TC" min="250" max="400" step="50"><output data-o="TC"></output></span></label>
+    <label class="ctl g" data-for="square"><span class="nm">압력 비 (B/A)</span><span class="vl"><input type="range" data-k="pr" min="1.5" max="4" step="0.5"><output data-o="pr"></output></span></label>
+    <label class="ctl g" data-for="square"><span class="nm">부피 비 (D/A)</span><span class="vl"><input type="range" data-k="vr" min="1.5" max="4" step="0.5"><output data-o="vr"></output></span></label>
+    <div class="ctl" data-for="stirling"><span class="nm">재생기</span><div class="seg" data-s="regen"><button type="button" data-v="false">없음</button><button type="button" data-v="true">있음</button></div></div>
+    <div class="ctl" data-for="otto diesel"><span class="nm">계산 모델</span><div class="seg" data-s="ideal"><button type="button" data-v="false">실제 기관</button><button type="button" data-v="true">이상적인 사이클</button></div></div>
+    <label class="ctl g" data-for="otto diesel"><span class="nm">압축비</span><span class="vl"><input type="range" data-k="r" min="6" max="13" step="1"><output data-o="r"></output></span></label>
+    <label class="ctl g" data-for="otto diesel"><span class="nm">가속 페달</span><span class="vl"><input type="range" data-k="pedal" min="20" max="100" step="5"><output data-o="pedal"></output></span></label>
+    <label class="ctl g"><span class="nm">자동차 질량</span><span class="vl"><input type="range" data-k="mass" min="150" max="900" step="50"><output data-o="mass"></output></span></label>
+    <div class="ctl"><span class="nm">공기 저항과 마찰</span><div class="seg" data-s="drag"><button type="button" data-v="true">있음</button><button type="button" data-v="false">없음</button></div></div>
+    <button type="button" class="btn" id="infoB" aria-haspopup="dialog" aria-expanded="false">정보</button>
+  </div>
+  <div class="run">
+    <div class="grp"><button type="button" class="btn main" data-do="run">시작</button><button type="button" class="btn" data-do="stroke" id="strokeB">한 행정</button><button type="button" class="btn" data-do="brake" aria-pressed="false">브레이크</button><button type="button" class="btn" data-do="re">처음으로</button></div>
+    <span class="lab">재생 속도</span><div class="seg" data-s="slow" role="group" aria-label="재생 속도"><button type="button" data-v="160">1/160배</button><button type="button" data-v="25">1/25배</button><button type="button" data-v="1">실제 속도</button></div>
+    <div class="key end" aria-label="에너지 알갱이의 색"><span><i style="--c:#f59a00"></i><b id="kQ">공급된 열</b></span><span><i style="--c:#12b76a"></i>일</span><span><i style="--c:#2f80ed"></i><b id="kC">냉각수로 나간 열</b></span><span id="kE"><i style="--c:#e5412d"></i>배기가스로 나간 열</span><span id="unit"></span></div>
+    <label class="ck"><input type="checkbox" data-k="names">부품 이름</label>
+  </div>
+  <div class="work">
+    <main class="stage">
+      <canvas id="gl"></canvas>
+      <section class="vw" id="vA" aria-label="달리는 자동차"><canvas id="tA"></canvas><dl class="hud spd"><div class="kmh"><b id="kmh">0</b>km/h</div><div><dt>운동 에너지</dt><dd id="ke"></dd></div><div class="x"><dt>사이클</dt><dd id="cyc"></dd></div><div class="x"><dt>시간</dt><dd id="tm"></dd></div></dl><button type="button" class="home" data-do="cam1">시점 초기화</button></section>
+      <section class="mid"><div id="chips"></div><div class="angl"><input type="range" id="ang" min="0" max="720" step="1" value="0" aria-label="회전 각도"></div><div class="hint"><span>막대를 끌면 앞뒤로 돌려 볼 수 있습니다.</span><span>회전 각도 <b id="angO">0°</b></span></div></section>
+      <section class="eng"><div class="vw" id="vB" role="img" aria-label="반으로 자른 엔진"><canvas id="tB"></canvas><div class="hud" id="stn"></div><button type="button" class="home" data-do="cam2">시점 초기화</button></div><div class="cap"><dl><div><dt>온도</dt><dd id="rT"></dd></div><div><dt>압력</dt><dd id="rP"></dd></div><div><dt>부피</dt><dd id="rV"></dd></div></dl><p id="say" aria-live="polite"></p></div></section>
+      <section class="pvb"><div class="hd"><h2>P-V 그래프</h2><div class="r"><label class="ck" id="lineL"><input type="checkbox" data-k="line">이상적인 사이클</label><div class="seg" data-s="log" id="logs"><button type="button" data-v="false">선형</button><button type="button" data-v="true">로그</button></div></div></div><canvas id="pv" role="img" aria-label="실린더 속 기체의 압력과 부피 그래프"></canvas></section>
+    </main>
+    <aside class="side"><div class="hd"><h2>에너지의 흐름</h2><div class="r"><div class="seg" data-s="span"><button type="button" data-v="sum">출발부터 누적</button><button type="button" data-v="cyc">이번 사이클</button></div></div></div><p class="eta">열효율 <b id="eta"></b></p><canvas id="en" role="img" aria-label="공급된 열이 일과 나간 열로 나뉘는 그림"></canvas><div id="mdl"></div></aside>
+  </div>
+</div>
+<div class="info" id="info" role="dialog" aria-label="정보" hidden><header><h2>계산 방법과 가정</h2><button type="button" aria-label="닫기">×</button></header><div>
+  <h3>카르노, 등적·등압, 스털링 기관</h3><p>실린더에 갇힌 단원자 분자 이상 기체(<i>nR</i> = 0.675 J/K)가 네 과정을 차례로 거칩니다. 과정마다 부피가 정해진 대로 변하도록, 크랭크 대신 홈을 판 캠이 피스톤을 움직입니다. 등적 과정에서는 홈의 반지름이 일정해 피스톤이 멈춥니다. 피스톤 뒤쪽은 진공으로 봅니다. 실제로 등온 과정이 되려면 아주 천천히 움직여야 하지만, 여기서는 이상적인 과정이 1초에 20번 되풀이된다고 가정합니다. 스털링 기관의 압력은 기체 전체의 온도가 고르다고 보고 계산합니다.</p>
+  <h3>가솔린·디젤 기관</h3><p>배기량 500 cm³의 1기통 4행정 기관이 1분에 2400번 회전합니다. 알아보기 쉽도록 엔진은 약 2.6배 크게 그렸습니다. 1/160배에서는 한 사이클이 8초 동안 이어집니다.</p>
+  <h3>가솔린·디젤 기관의 기체</h3><p>비열비 1.33인 이상 기체로 보고, 크랭크 각도 0.25도마다 기체의 질량과 온도를 계산합니다. 실제 기관에서는 연료가 타는 데 걸리는 시간, 실린더 벽으로 나가는 열, 밸브를 지나는 기체의 흐름을 함께 계산합니다. 이상적인 사이클에서는 이 셋을 모두 없앱니다.</p>
+  <h3>에너지의 기준</h3><p>25 °C, 1기압인 바깥 공기의 에너지를 0으로 둡니다. 가솔린·디젤 기관의 한 일에서는 피스톤 뒤쪽의 대기압이 하는 일을 뺐습니다. 한 사이클을 합하면 이 일은 0입니다.</p>
+  <h3>냉각수</h3><p>냉각수는 엔진과 라디에이터 사이를 도는 폐순환계입니다. 엔진에서 뜨거워진 물이 라디에이터에서 식어 다시 엔진으로 돌아가고, 바깥으로는 열만 나갑니다. 관 속의 작은 점이 냉각수이고 붉을수록 뜨겁습니다. 파란 알갱이는 물이 아니라 냉각수가 나르는 열의 양입니다. 라디에이터에서 나오는 주황색 물결 화살표는 공기로 나가는 열입니다.</p>
+  <h3>자동차</h3><p>변속기가 엔진의 회전수를 일정하게 유지한다고 봅니다. 압축에 필요한 일은 플라이휠이 먼저 내주고 폭발 행정에서 되돌려받습니다. 엔진과 벨트의 마찰은 넣지 않아서, 열효율이 실제 자동차보다 조금 높게 나옵니다.</p>
+  <h3>단축키</h3><p>스페이스: 시작과 멈추기, 숫자 1~4: 각 과정(행정)만 보기</p></div></div>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

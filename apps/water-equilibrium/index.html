@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  물의 동적 평형 시뮬레이터 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>물의 동적 평형 시뮬레이터 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="water-equilibrium">
+    <meta name="description" content="닫힌 용기 속 물이 증발하고 응축하는 모습을 분자 수준에서 관찰합니다. 수소 결합으로 이어진 물 분자가 결합을 끊고 수증기가 되고 다시 돌아오며, 가열하거나 냉각하면 동적 평형이 깨졌다가 새 평형에 이르는 과정을 그래프와 함께 봅니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="물의 동적 평형 시뮬레이터 | 과학뽕 LAB">
+    <meta property="og:description" content="닫힌 용기 속 물이 증발하고 응축하는 모습을 분자 수준에서 관찰합니다. 수소 결합으로 이어진 물 분자가 결합을 끊고 수증기가 되고 다시 돌아오며, 가열하거나 냉각하면 동적 평형이 깨졌다가 새 평형에 이르는 과정을 그래프와 함께 봅니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/water-equilibrium/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="lesson">
+  <div class="set">
+    <label class="ctl g"><span class="nm">열판 온도</span><span class="vl"><input type="range" id="Tp" min="20" max="100" step="5"><output id="TpO"></output></span></label>
+    <label class="ctl g"><span class="nm">용기의 부피 (뚜껑 높이)</span><span class="vl"><input type="range" id="H" min="0" max="100" step="5"><output id="HO"></output></span></label>
+    <div class="ctl"><span class="nm">분자의 색</span><div class="seg" data-s="color"><button type="button" data-v="atom">원자</button><button type="button" data-v="state">상태</button><button type="button" data-v="speed">속력</button></div></div>
+    <div class="ctl"><span class="nm">표시</span><div class="cks"><label class="ck"><input type="checkbox" data-k="bonds">수소 결합</label><label class="ck"><input type="checkbox" data-k="marks">증발·응축</label><label class="ck"><input type="checkbox" data-k="names">이름</label></div></div>
+    <button type="button" class="btn" id="infoB" aria-haspopup="dialog" aria-expanded="false">정보</button>
+  </div>
+  <div class="run">
+    <div class="grp"><button type="button" class="btn main" data-do="run">멈추기</button><button type="button" class="btn" data-do="re">처음으로</button></div>
+    <span class="lab">재생 속도</span><div class="seg" data-s="sp" role="group" aria-label="재생 속도"><button type="button" data-v="slow">느리게</button><button type="button" data-v="mid">보통</button><button type="button" data-v="fast">빠르게</button></div>
+    <div class="grp"><button type="button" class="btn hot" data-do="hot">가열 (90 °C)</button><button type="button" class="btn cold" data-do="cold">냉각 (20 °C)</button><button type="button" class="btn" data-do="open">뚜껑 열기</button></div>
+    <button type="button" class="btn end" data-do="pick">분자 하나 추적</button>
+  </div>
+  <div class="work">
+    <main class="stage"><canvas id="gl"></canvas><div id="vw" role="img" aria-label="닫힌 용기 속 물과 수증기 분자"></div><canvas id="tag"></canvas><div class="key"><span><i class="d"></i>수소 결합</span><span class="e">↑ 증발</span><span class="c">↓ 응축</span></div><div class="seg zoom" data-s="view" role="group" aria-label="시점"><button type="button" data-v="all">전체</button><button type="button" data-v="near">수면 확대</button></div><p id="pk" hidden></p></main>
+    <section class="mid"><canvas id="ch" role="img" aria-label="증발 속도와 응축 속도, 기체 분자 수, 온도의 시간 변화 그래프"></canvas></section>
+    <aside class="side"><div class="st" id="st" aria-live="polite"><h2 id="stT"></h2><p id="stP"></p></div>
+      <div class="bal"><div style="--c:#ea7a12"><span>증발 속도</span><i id="evB"></i><b id="evN"></b></div><div style="--c:#2376e5"><span>응축 속도</span><i id="coB"></i><b id="coN"></b></div><small>1 ps(1조분의 1초) 동안 상태가 바뀐 분자 수</small></div>
+      <dl class="nums"><div><dt>액체 분자</dt><dd id="nL"></dd></div><div><dt>기체 분자</dt><dd id="nG"></dd></div><div><dt>물의 온도</dt><dd id="nT"></dd></div><div><dt>액체 분자 하나의 수소 결합</dt><dd id="nB"></dd></div><div><dt>증기 압력 <small>(20 °C 평형 = 1)</small></dt><dd id="nP"></dd></div></dl>
+      <div id="mdl"></div></aside>
+  </div>
+</div>
+<div class="info" id="info" role="dialog" aria-label="정보" hidden><header><h2>계산 방법과 가정</h2><button type="button" aria-label="닫기">×</button></header><div>
+  <h3>분자의 운동</h3><p>물 분자 800개가 서로 끌어당기고 밀어내는 힘을 계산해 뉴턴의 운동 방정식을 풉니다. 증발과 응축은 미리 정해 둔 움직임이 아니라 이 계산에서 저절로 나타납니다. 그래서 처음으로 돌아갈 때마다 조금씩 다르게 진행됩니다.</p>
+  <h3>수소 결합</h3><p>가까이 있는 액체 분자끼리 한 분자당 최대 4개까지 결합을 맺은 것으로 나타내고, 멀어지면 끊어집니다. 분자 사이의 힘은 방향에 따른 차이를 줄여 단순하게 계산하므로, 결합의 개수와 배열은 실제 물과 조금 다릅니다.</p>
+  <h3>온도와 압력의 눈금</h3><p>실제 물에서 이만한 공간의 수증기 분자는 한 개도 되지 않습니다. 변화가 잘 보이도록 기체가 훨씬 많이 생기는 조건에서 계산하고, 온도를 20~100 °C 눈금에 맞추었습니다. 온도에 따라 변하는 방향은 실제와 같지만 분자 수와 압력의 값은 실제와 다릅니다. 용기 속에 공기는 없습니다.</p>
+  <h3>시간</h3><p>보통 속도에서는 1초 동안 약 5 ps, 곧 1조분의 5초를 봅니다.</p>
+  <h3>동적 평형의 판정</h3><p>물과 열판의 온도가 같아지고, 한동안 기체 분자의 수가 우연한 출렁임보다 크게 변하지 않으면 동적 평형으로 표시합니다. 분자의 수가 적어 평형에서도 값이 조금씩 출렁입니다.</p>
+  <h3>조작</h3><p>화면을 끌면 돌아가고 휠로 확대합니다. 분자를 누르면 그 분자를 추적합니다. 스페이스로 멈추고 이어 갑니다.</p></div></div>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

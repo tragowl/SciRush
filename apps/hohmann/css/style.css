@@ -40,6 +40,9 @@ dialog{position:fixed;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh
 .keys.two td:nth-child(2){padding-right:22px} dialog .keys kbd{min-width:24px}
 .bare .hm>:is(.hd,.pn,.side){display:none} .bare .pilot{top:14px}
 @media (min-width:1700px) and (min-height:900px){.hd,.side,.pn,.pilot,#toast{zoom:1.22}}
+.presel{height:42px;max-width:172px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--pn);color:var(--tx);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer} .presel.on{max-width:330px;border-color:var(--go);color:#ffe39a} .presel option{background:#14203c;color:#e6ecf8} .presel:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px} .free .guide{top:66px;max-height:calc(100% - 80px)}
+.pl{display:flex;align-items:center;gap:12px;margin:0;font-size:16px} .pl .presel{flex:1;max-width:none;background:#14203c}
+#prow{display:grid;gap:9px;padding:11px 0 13px;border-top:1px solid var(--bd);flex:none} #prow .btn{width:100%} #slowbox{display:grid;gap:7px;font-size:14.5px;font-weight:600} #slowbox .seg button{flex:1}
 @media (max-width:1320px){#steps button{padding:0 10px 0 8px;font-size:14px;gap:6px}.time span{font-size:15.5px}.guide{width:300px}.side{max-width:calc(100% - 334px)}.shape #steps button{padding:0 9px;font-size:13.5px}}
 @media (max-width:1120px){.alt{display:none}.ms button{padding:0 12px;font-size:14.5px}.rd b{font-size:17px}#w1{display:none}body:not(.shape) #steps button:not(.on){font-size:0;gap:0}#steps button:not(.on) i{font-size:13px}.info{width:226px}.deck{padding:8px 10px 10px;gap:9px}#dial{width:124px;height:124px}.side{top:66px}.mini{top:156px;width:236px;height:190px}.guide{width:284px}.guide>:not(.bar):not(.grip){margin-left:12px;margin-right:12px}}
 @media (max-height:780px){.mini{height:194px}}
