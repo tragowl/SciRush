@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+  3D프린터 활용 산출물 제작 — 과학뽕 LAB
+  Copyright (c) 2026 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>3D프린터 활용 산출물 제작 | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="print3d">
+    <meta name="description" content="직접 만들 작품을 설계하고 조립하고 작동해 본 뒤 3D 프린터용 파일로 저장합니다. 입김으로 도는 증기기관 자동차, 빛을 따라 도는 솔라트래커, 공을 가운데에 세우는 PID 균형제어기가 있으며, 기본값을 정하면 나머지 부품의 치수가 함께 맞추어집니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="3D프린터 활용 산출물 제작 | 과학뽕 LAB">
+    <meta property="og:description" content="직접 만들 작품을 설계하고 조립하고 작동해 본 뒤 3D 프린터용 파일로 저장합니다. 입김으로 도는 증기기관 자동차, 빛을 따라 도는 솔라트래커, 공을 가운데에 세우는 PID 균형제어기가 있으며, 기본값을 정하면 나머지 부품의 치수가 함께 맞추어집니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/print3d/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body>
+<div class="lesson">
+<nav class="pjs" id="pjs" aria-label="만들 작품"><button type="button" data-v="steam"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#26344f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="8.5" y="2.8" width="6" height="8" rx="1.2" fill="#3f7fd6"/><path d="M11.5 11v3.2"/><path d="M4 18.2 11.5 14l8.5 4.2" /><circle cx="5.6" cy="18.6" r="3" fill="#f2b134"/><circle cx="18.4" cy="18.6" r="3" fill="#f2b134"/></g></svg>증기기관 자동차</button><button type="button" data-v="solar"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#26344f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle cx="17.8" cy="5.6" r="2.9" fill="#ffb400" stroke="none"/><path d="m4.6 11.4 6.6-6 4.2 5-6.6 6z" fill="#3f7fd6"/><path d="m7.9 8.4 4.2 5M9.9 13.4V17"/><path d="M4.6 20.8h11l-1.8-3.6H6.4z" fill="#e5562f"/></g></svg>솔라트래커</button>
+<button type="button" data-v="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 16.500 21.500 11.500"/><circle cx="9" cy="9.700" r="3.600" fill="#ff9a4d"/><path d="M12 14 8.500 21h7z"/></svg>PID 균형제어기</button></nav>
+<section class="pj" id="pj-steam">
+  <div class="bar">
+    <div class="seg" id="mode" role="group" aria-label="보기 방식"><button type="button" data-v="asm">조립한 모습</button><button type="button" data-v="boom">분해한 모습</button><button type="button" data-v="bed">출력판</button></div>
+    <div class="seg" id="cam" role="group" aria-label="시점"><button type="button" data-v="all">전체</button><button type="button" data-v="eng">엔진</button><button type="button" data-v="gear">변속기</button></div>
+    <select class="k-ex" id="ex" aria-label="예시 설계 불러오기"></select><button type="button" class="btn" id="undo" title="Ctrl+Z">되돌리기</button>
+    <div class="grp end"><button type="button" class="btn" id="open">불러오기</button><button type="button" class="btn" id="save">설계 저장</button><button type="button" class="btn main" id="print">3D 프린터로 출력</button><input type="file" id="file" accept=".json" hidden></div>
+  </div>
+  <div class="work">
+    <aside class="ctl"><div class="seg mk" id="make" role="group" aria-label="만들 것"><button type="button" data-v="car">차량까지</button><button type="button" data-v="engine">엔진만</button></div><nav class="k-tabs" id="tabs" aria-label="설계할 부분"></nav><div class="k-form" id="form"></div></aside>
+    <main class="mid">
+      <div class="stage" id="stage"><canvas id="gl"></canvas><div class="k-vw" id="vw" role="img" aria-label="설계한 증기기관 자동차의 3차원 모습"></div><canvas class="k-ov" id="ov"></canvas>
+        <div class="portB" id="portB"><canvas class="k-port" id="port" role="img" aria-label="실린더의 공기구멍이 몸체판의 구멍과 겹치는 모습"></canvas></div>
+        <div class="run"><button type="button" class="btn main" id="run">불기</button><div class="seg" id="gearS" role="group" aria-label="변속"><button type="button" data-v="1">1단</button><button type="button" data-v="0">중립</button><button type="button" data-v="2">2단</button></div><span class="lab">재생 속도</span><div class="seg" id="rate" role="group" aria-label="재생 속도"><button type="button" data-v="0.03">아주 느리게</button><button type="button" data-v="0.1">느리게</button><button type="button" data-v="1">실제</button></div><label class="ck"><input type="checkbox" id="glass" checked>실린더 속</label><label class="ck"><input type="checkbox" id="dims">치수</label></div>
+        <div class="k-trays seg" id="trays" hidden></div><div class="k-tip" id="tip" hidden></div><div class="k-toast" id="toast" role="status" hidden></div><div class="k-busy" id="busy">부품 모양을 만드는 중</div></div>
+      <canvas class="k-ch" id="ch" role="img" aria-label="실린더 속 압력, 회전수, 한 바퀴 동안의 일 그래프"></canvas>
+    </main>
+    <aside class="side"><div class="k-sideT seg" id="sideT" role="group" aria-label="오른쪽 칸"><button type="button" data-v="chk">점검<i class="k-dotc" id="dotc" hidden></i></button><button type="button" data-v="prt">부품</button><button type="button" data-v="asm">조립 순서</button><button type="button" data-v="thy">원리</button></div>
+      <section data-p="chk"><div class="st" id="st" aria-live="polite"><h2 id="stT"></h2><p id="stP"></p><button type="button" class="btn main" id="tune" hidden>모두 맞추기</button></div><dl class="k-num" id="num"></dl><label class="ck gr"><input type="checkbox" id="grease" checked>피스톤과 축에 바셀린 바르기</label><ul class="k-chk" id="chk"></ul></section>
+      <section data-p="prt" hidden><div class="k-pinfo" id="pinfo" hidden></div><div class="k-parts" id="parts"></div></section>
+      <section data-p="asm" hidden><div class="step"><small id="sN"></small><h2 id="sT"></h2><div class="k-sB" id="sB"></div><p id="sX"></p><ul class="k-sL" id="sL"></ul><div class="grp"><button type="button" class="btn" id="sP">이전</button><button type="button" class="btn main" id="sF">다음</button></div></div></section>
+      <section data-p="thy" hidden><div class="k-mdl" id="mdl"></div></section></aside>
+  </div>
+<dialog id="dP" aria-labelledby="dT"><button type="button" class="x" aria-label="닫기">×</button><h1 id="dT">3D 프린터로 출력</h1><p class="k-pw" id="pw" hidden>아직 고칠 곳이 남은 설계입니다. [점검]에서 먼저 맞추는 것이 좋습니다.</p>
+  <ol><li><b>틈 시험 조각부터 출력합니다.</b> 프린터와 필라멘트마다 알맞은 틈이 다릅니다.<button type="button" class="btn" id="pTest">틈 시험 조각 저장 (3MF)</button></li><li><b>출력판을 저장해 뱀부 스튜디오에서 엽니다.</b> 부품이 출력할 방향대로 놓여 있습니다.<div class="k-pl" id="pl"></div></li><li><b>한 부품씩 다루고 싶으면</b> STL 파일을 한꺼번에 받습니다.<button type="button" class="btn" id="pStl">모든 부품 저장 (STL, 압축 파일)</button></li></ol>
+  <table><caption>H2S 권장 설정</caption><tr><th>레이어 높이</th><td>0.16 mm (실린더와 피스톤은 0.12 mm도 좋습니다)</td></tr><tr><th>벽</th><td>3겹. 실린더에서 공기가 새지 않게 합니다</td></tr><tr><th>속 채움</th><td>15~25 %, 플라이휠은 50 % 이상이면 더 고르게 돕니다</td></tr><tr><th>받침</th><td>쓰지 않습니다</td></tr><tr><th>재질</th><td>PLA 또는 PETG</td></tr></table></dialog>
+</section>
+<section class="pj" id="pj-solar" hidden></section>
+<section class="pj" id="pj-ball" hidden></section>
+</div>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/manifold/manifold.min.js"></script>
+<script src="../../assets/lesson.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /*! (c) 2026 현석T · 과학뽕 LAB · CC BY-NC 4.0 */
 /* 브레드보드 화면 */
-#bb{display:grid;grid-template-rows:50px 1fr;height:calc(100vh - var(--gp-bar-h, 0px));background:var(--bg)}
+#bb{display:grid;grid-template-rows:52px 1fr;height:calc(100vh - var(--gp-bar-h, 0px));background:var(--bg)}
 body.editing #bb,body.editing #bpop{display:none!important}body:not(.editing) #app,body:not(.editing) #pop{display:none!important}
 .btop{display:flex;align-items:center;gap:5px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
 #bwhat{font-size:14px;margin-left:4px;overflow:hidden;text-overflow:ellipsis}
@@ -75,4 +75,8 @@ header .tabs{height:100%}
 .views .sw input{position:absolute;opacity:0;width:1px;height:1px} .views .sw i{position:relative;width:34px;height:19px;border-radius:10px;background:#b4bfcd;transition:background .15s} .views .sw i::after{content:'';position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s}
 .views .sw input:checked+i{background:#1d5bd8} .views .sw input:checked+i::after{transform:translateX(15px)} .views .sw input:focus-visible+i{outline:3px solid #7fa8ff;outline-offset:2px}
 .srep th{text-align:left;font-size:12px;color:var(--muted);padding:4px 6px;white-space:nowrap}.srep td:nth-child(2),.srep td:nth-child(3){white-space:nowrap}
-#mTbl{width:300px}#mTbl .hint{white-space:normal;line-height:1.55}
+.mopen{width:290px}.mopen .hint{white-space:normal;line-height:1.55;border-top:1px solid var(--line);margin-top:5px;padding-top:8px}
+.bbar .seg{flex:none}.bbar .seg button{white-space:nowrap;padding:0 10px}.btop,#app>header{gap:4px}#bwhat{font-size:13px;margin-left:8px}
+@media (max-width:1440px){#app>header .tb,.btop .tb{padding:0 7px}#app>header #title{width:112px}#app>header .sep,.btop .sep{margin:0 2px}}
+.bbar .tb{padding:0 8px}.bbar .menu{z-index:60}.bbar .sep{margin:0 2px}
+@media (max-width:1500px){.bbar{gap:4px;padding:0 9px}.bbar .tb{padding:0 6px}.bbar .seg button{padding:0 8px}.bbar .btn{padding:0 9px}.bbar .pw{padding:0 10px}}

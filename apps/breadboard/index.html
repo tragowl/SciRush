@@ -33,18 +33,11 @@
 <div id="bb">
   <div class="btop">
     <div class="tabs"><button data-tab="1"><i>1</i>회로도 그리기</button><button data-tab="2"><i>2</i>브레드보드에 꽂기</button></div>
-    <button class="tb line" id="bLv">예제</button>
-    <div class="dd"><button class="tb" id="bMine">불러오기 ▾</button><div class="menu wide" id="mMine"><button data-a="open">저장한 회로도 그림·파일 열기…</button><button data-a="draw">회로도 그리기 앱에서 그리던 회로</button><button data-a="sim">회로도 시뮬레이터에서 만들던 회로</button><div class="hint">회로도 그리기에서 저장한 PNG·SVG 그림을 그대로 쓸 수 있습니다. 사진 같은 다른 그림은 보면서 꽂을 수 있습니다.</div></div></div>
-    <button class="tb" id="bFree">자유 배선</button>
-    <div class="dd"><button class="tb" id="bTbl">부품표로 꽂기 ▾</button><div class="menu wide" id="mTbl"><button data-t="up">부품표 올리기 (엑셀)…</button><button data-t="form">빈 양식 내려받기</button><button data-t="out">지금 배선을 부품표로 저장</button><div class="hint">소자 이름과 꽂을 구멍을 적은 엑셀 파일을 올리면 그대로 꽂아 줍니다. 엑셀에서 칸을 복사해 여기에 붙여 넣어도(Ctrl+V) 됩니다.</div></div></div>
-    <span class="sep"></span><b id="bwhat"></b><span class="spacer"></span>
-    <button class="tb" id="bUndo2" title="실행 취소 (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button class="tb" id="bRedo2" title="다시 실행 (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
-    <div class="seg" id="bSize" title="브레드보드 크기"><button data-v="400">400핀</button><button data-v="830">800핀</button></div>
-    <div class="dd"><button class="tb" id="bView">보기 ▾</button><div class="menu" id="mView"><label class="chk"><input type="checkbox" id="bXray">내부 연결 표시</label><label class="chk"><input type="checkbox" id="bNames" checked>이름과 값 표시</label><label class="chk"><input type="checkbox" id="bSplit">파워레일 가운데가 끊긴 보드</label></div></div>
-    <div class="dd"><button class="tb" id="bReset2">초기화 ▾</button><div class="menu" id="mRs"><button data-r="wires">점퍼선만 빼기</button><button data-r="all">모두 빼기</button></div></div>
-    <div class="dd"><button class="tb" id="bSave2">저장 ▾</button><div class="menu wide" id="mSave"><button data-s="all">하던 배선까지 저장</button><button data-s="task">과제로 저장 (회로도만)</button></div></div>
-    <button class="tb" id="bHelp2">사용법</button>
+    <span class="sep"></span>
+    <button class="tb" data-file="new" title="회로도와 배선을 비우고 새로 시작합니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>새 파일</button>
+    <button class="tb" data-file="save" title="회로도와 배선을 한 파일로 저장합니다 (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>저장</button>
+    <div class="dd"><button class="tb" id="bMine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>불러오기 ▾</button><div class="menu wide mopen" id="mMine"><button data-file="open">파일 열기…</button><button data-file="table">부품표(엑셀) 불러오기…</button><button data-file="draw">회로도 그리기에서 그리던 회로</button><button data-file="sim">회로도 시뮬레이터에서 만들던 회로</button><div class="mg">부품표 양식</div><button data-file="form">빈 양식 내려받기</button><button data-file="out">지금 배선으로 채운 양식 내려받기</button><div class="hint">회로도 그리기에서 저장한 PNG·SVG 그림도 열 수 있습니다. 파일을 화면에 끌어다 놓아도 됩니다.</div></div></div>
+    <span class="sep"></span><button class="tb" id="bLv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>예제</button><b id="bwhat"></b>
   </div>
   <div class="bmain">
     <div class="bleft">
@@ -53,7 +46,7 @@
       <section class="spane" id="paneI"><h3>부품 설명</h3><div id="binfo"><p class="idle">부품에 마우스를 올리면 어떤 부품인지, 단자가 무엇을 뜻하는지 여기에 나옵니다.</p></div></section>
     </div>
     <div class="bright">
-      <div class="bbar"><button class="pw" id="bPower"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><span>전원 켜기</span></button><button class="btn blue" id="bCheck">확인하기</button><button class="btn" id="bHint">힌트</button><span class="spacer"></span><div class="seg" id="bDim" title="보는 방법 (V)"><button data-v="2" class="on">평면</button><button data-v="3">입체</button></div><button class="btn" id="bZo" title="축소">−</button><button class="btn" id="bZi" title="확대">+</button><button class="btn" id="bFit" title="화면 맞춤 (Home)">맞춤</button></div>
+      <div class="bbar"><button class="pw" id="bPower"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><span>전원 켜기</span></button><button class="btn blue" id="bCheck">확인하기</button><button class="btn" id="bHint">힌트</button><span class="spacer"></span><button class="tb" id="bUndo2" title="실행 취소 (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="tb" id="bRedo2" title="다시 실행 (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><div class="seg" id="bSize" title="브레드보드 크기"><button data-v="400">400핀</button><button data-v="830">800핀</button></div><div class="dd"><button class="tb" id="bView">보기 ▾</button><div class="menu" id="mView"><label class="chk"><input type="checkbox" id="bXray">내부 연결 표시</label><label class="chk"><input type="checkbox" id="bNames" checked>이름과 값 표시</label><label class="chk"><input type="checkbox" id="bSplit">파워레일 가운데가 끊긴 보드</label></div></div><div class="dd"><button class="tb" id="bReset2">초기화 ▾</button><div class="menu" id="mRs"><button data-r="wires">점퍼선만 빼기</button><button data-r="all">모두 빼기</button></div></div><button class="tb" id="bHelp2">사용법</button><span class="sep"></span><div class="seg" id="bDim" title="보는 방법 (V)"><button data-v="2" class="on">평면</button><button data-v="3">입체</button></div><button class="btn" id="bZo" title="축소">−</button><button class="btn" id="bZi" title="확대">+</button><button class="btn" id="bFit" title="화면 맞춤 (Home)">맞춤</button></div>
       <div id="bmsg"><div></div><button class="x" title="닫기">×</button></div>
       <section id="bstage">
         <svg id="bsvg" xmlns="http://www.w3.org/2000/svg"><defs id="bdefs"></defs><g id="bworld"><g id="lyBoard"></g><g id="lyHl"></g><g id="lyParts"></g><g id="lyNames"></g><g id="lyTips"></g><g id="lyDrag"></g></g></svg>
@@ -70,22 +63,16 @@
 <div id="app">
 <header>
   <div class="tabs"><button data-tab="1"><i>1</i>회로도 그리기</button><button data-tab="2"><i>2</i>브레드보드에 꽂기</button></div>
-  <input id="title" value="회로도" title="파일 이름">
   <div class="sep"></div>
-  <div class="dd">
-    <button class="tb" id="bFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lb">파일</span></button>
-    <div class="menu" id="mFile">
-      <button data-act="new">새 회로</button>
-      <button data-act="open">열기… <span style="color:#9aa2ad">(Ctrl+O)</span></button>
-      <button data-act="draw">회로도 그리기에서 그리던 회로 가져오기</button>
-      <button data-act="save">저장하기 (.json) <span style="color:#9aa2ad">(Ctrl+S)</span></button>
-      <div class="hint">회로도 그리기에서 저장한 파일(JSON·PNG·SVG)을 그대로 열 수 있습니다.</div>
-    </div>
-  </div>
+    <button class="tb" data-file="new" title="회로도와 배선을 비우고 새로 시작합니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg>새 파일</button>
+    <button class="tb" data-file="save" title="회로도와 배선을 한 파일로 저장합니다 (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>저장</button>
+    <div class="dd"><button class="tb" id="bFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>불러오기 ▾</button><div class="menu wide mopen" id="mFile"><button data-file="open">파일 열기…</button><button data-file="table">부품표(엑셀) 불러오기…</button><button data-file="draw">회로도 그리기에서 그리던 회로</button><button data-file="sim">회로도 시뮬레이터에서 만들던 회로</button><div class="mg">부품표 양식</div><button data-file="form">빈 양식 내려받기</button><button data-file="out">지금 배선으로 채운 양식 내려받기</button><div class="hint">회로도 그리기에서 저장한 PNG·SVG 그림도 열 수 있습니다. 파일을 화면에 끌어다 놓아도 됩니다.</div></div></div>
+  <div class="sep"></div>
   <div class="dd">
     <button class="tb" id="bEx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span class="lb">예제</span></button>
     <div class="menu wide" id="mEx"></div>
   </div>
+  <input id="title" value="회로도" title="회로도 이름 (그림으로 저장할 때 파일 이름이 됩니다)">
   <div class="sep"></div>
   <button class="tb" id="bUndo" title="실행 취소 (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="tb" id="bRedo" title="다시 실행 (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
