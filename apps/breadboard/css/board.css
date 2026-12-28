@@ -80,8 +80,9 @@ header .tabs{height:100%}
 @media (max-width:1440px){#app>header .tb,.btop .tb{padding:0 7px}#app>header #title{width:112px}#app>header .sep,.btop .sep{margin:0 2px}}
 .bbar .tb{padding:0 8px}.bbar .menu{z-index:60}.bbar .sep{margin:0 2px}
 @media (max-width:1500px){.bbar{gap:4px;padding:0 9px}.bbar .tb{padding:0 6px}.bbar .seg button{padding:0 8px}.bbar .btn{padding:0 9px}.bbar .pw{padding:0 10px}}
-/* 신호 줄: 빛, 보상·억제 신호, 태그와 기억 전압 */
+/* 신호 줄: 빛, 적외선 단추, 전압 막대 */
 #bsig{grid-row:3;display:none;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}#bsig.on{display:flex}
 #bsig .gr{display:inline-flex;align-items:center;gap:6px}#bsig b{font-size:12.5px;color:var(--muted);margin-right:2px}#bsig .btn{touch-action:none;user-select:none}
 #bsig .up{border-color:#1c9c5b;color:#0d6b3c}#bsig .dn{border-color:#c43a2c;color:#a52c20}#bsig .up.on{background:#1c9c5b;color:#fff}#bsig .dn.on{background:#c43a2c;color:#fff}
 #bsig .rd{gap:14px;margin-left:auto}#bsig label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}#bsig i{display:block;width:54px;height:8px;border-radius:4px;background:#e3e7ec;overflow:hidden}#bsig u{display:block;height:100%;width:0;background:#e8a200}#bsig .mm u{background:#2f6fe4}#bsig em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;min-width:48px}
+#bsig .cp i{position:relative;overflow:visible;width:70px}#bsig .cp u{background:#1c9c5b;border-radius:4px}#bsig .cp s{position:absolute;top:-3px;width:2px;height:14px;background:#c43a2c}#bsig .cp em{min-width:126px}#bsig span:empty{display:none}
