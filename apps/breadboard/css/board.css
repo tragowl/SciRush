@@ -13,7 +13,7 @@ body.editing #bb,body.editing #bpop{display:none!important}body:not(.editing) #a
 .spane{position:relative;min-height:0;display:flex;flex-direction:column}.spane+.spane{border-top:1px solid var(--line)}
 .spane h3{margin:0;padding:9px 14px 0;font-size:13px}.spane h3 span{font-weight:400;color:var(--muted);margin-left:4px;font-size:12px}
 .sch{flex:1;min-height:0;width:100%}#autoEmpty{position:absolute;left:0;right:0;top:50%;text-align:center;color:var(--muted);margin:0}
-.sch [data-id]{cursor:pointer}.sch .openend{fill:none;stroke:#e5484d;stroke-width:1.6}
+.sch{cursor:grab;touch-action:none;user-select:none}.sch.pan{cursor:grabbing}#galL .sch,#galL svg{cursor:pointer}.sch .openend{fill:none;stroke:#e5484d;stroke-width:1.6}
 .sch .good [stroke="#000"]{stroke:#0f8a5f}.sch .good [fill="#000"]{fill:#0f8a5f}.sch .bad [stroke="#000"]{stroke:#d9610b}.sch .bad [fill="#000"]{fill:#d9610b}.sch .none [stroke="#000"]{stroke:#a9b1bc}.sch .none [fill="#000"]{fill:#a9b1bc}
 .sch .lit [stroke="#000"]{stroke:#0B8FA8;stroke-width:3.4}.sch .lit [fill="#000"]{fill:#0B8FA8}
 .bright{display:grid;grid-template-rows:46px auto auto 1fr auto;min-width:0;min-height:0}
@@ -57,7 +57,6 @@ header .tabs{height:100%}
 #binfo svg .dv,.tp svg .dv{font-size:15px;font-weight:800;text-anchor:middle}#binfo svg text{font-family:Pretendard,sans-serif}#binfo svg .pin,#binfo svg .pin2,#binfo svg .pm{font-size:12px;font-weight:800;text-anchor:middle;fill:#0f3d99}#binfo svg .chip{font-size:8.5px;fill:#dfe3e9;text-anchor:middle}#binfo svg .pno{font-size:8.5px;fill:#b9c0ca;text-anchor:middle}#binfo svg .icn{font-size:11.5px;font-weight:700;fill:#f0f2f5;text-anchor:middle}#binfo svg .rd{font-size:13px;font-weight:700;text-anchor:middle}#binfo svg .dl{font-size:11px;font-weight:700;text-anchor:middle}
 #bsvg .chip,.tp svg .chip{font-size:8.5px!important}
 /* 불러온 그림 */
-#tgtPic{display:none}.pic #tgtPic{display:block;flex:1;min-height:0;width:100%;object-fit:contain;padding:6px 10px;box-sizing:border-box;cursor:zoom-in}.pic #tgtSvg{display:none}.pic #paneT.big{position:fixed;inset:40px;z-index:60;background:#fff;border-radius:14px;box-shadow:0 0 0 100vmax rgba(15,20,30,.5)}.pic #paneT.big #tgtPic{cursor:zoom-out}
 /* 손에 든 부품 */
 #held{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70;filter:drop-shadow(0 7px 5px rgba(20,28,40,.35))}#held text{font-family:Pretendard,'Malgun Gothic',sans-serif}
 #held .pin,#held .pin2{font-size:11px;font-weight:800;fill:#0f3d99;text-anchor:middle}#held .chip{font-size:8.5px;font-weight:700;fill:#dfe3e9;text-anchor:middle}#held .dv{font-size:15px;font-weight:800;text-anchor:middle}#held .rd{font-size:14px;font-weight:700;text-anchor:middle}#held .dl{font-size:10.5px;font-weight:700;text-anchor:middle}#held .pm{font-size:14px;font-weight:800;text-anchor:middle}#held .pno{font-size:8.5px;fill:#b9c0ca;text-anchor:middle}#held .icn{font-size:11.5px;font-weight:700;fill:#f0f2f5;text-anchor:middle}
@@ -86,3 +85,5 @@ header .tabs{height:100%}
 #bsig .up{border-color:#1c9c5b;color:#0d6b3c}#bsig .dn{border-color:#c43a2c;color:#a52c20}#bsig .up.on{background:#1c9c5b;color:#fff}#bsig .dn.on{background:#c43a2c;color:#fff}
 #bsig .rd{gap:14px;margin-left:auto}#bsig label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}#bsig i{display:block;width:54px;height:8px;border-radius:4px;background:#e3e7ec;overflow:hidden}#bsig u{display:block;height:100%;width:0;background:#e8a200}#bsig .mm u{background:#2f6fe4}#bsig em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;min-width:48px}
 #bsig .cp i{position:relative;overflow:visible;width:70px}#bsig .cp u{background:#1c9c5b;border-radius:4px}#bsig .cp s{position:absolute;top:-3px;width:2px;height:14px;background:#c43a2c}#bsig .cp em{min-width:126px}#bsig span:empty{display:none}
+.spane>.zb{position:absolute;top:5px;right:8px;display:flex;gap:3px}.spane>.zb button{display:grid;place-items:center;min-width:27px;height:27px;padding:0 5px;border:1px solid var(--line2);border-radius:7px;background:#fff;color:inherit;font:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer}.spane>.zb button:hover{background:#e9f4f7;border-color:#0B8FA8}.spane>.zb [data-z="0"]{min-width:46px}
+.spane h3{padding-right:158px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#paneI h3{padding-right:14px}.spane:not(#paneI) h3{padding-bottom:8px}
