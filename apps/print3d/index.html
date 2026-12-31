@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  3D프린터 활용 산출물 제작 — 과학뽕 LAB
+  증기기관 자동차 설계 — 과학뽕 LAB
   Copyright (c) 2026 현석T
   SPDX-License-Identifier: CC-BY-NC-4.0
 -->
@@ -8,18 +8,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>3D프린터 활용 산출물 제작 | 과학뽕 LAB</title>
+    <title>증기기관 자동차 설계 | 과학뽕 LAB</title>
     <link rel="stylesheet" href="../../assets/lesson.css">
     <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
     <link rel="stylesheet" href="css/style.css">
 
     
     <meta name="gp-app" content="print3d">
-    <meta name="description" content="직접 만들 작품을 설계하고 조립하고 작동해 본 뒤 3D 프린터용 파일로 저장합니다. 입김으로 도는 증기기관 자동차, 빛을 따라 도는 솔라트래커, 공을 가운데에 세우는 PID 균형제어기가 있으며, 기본값을 정하면 나머지 부품의 치수가 함께 맞추어집니다.">
+    <meta name="description" content="입김이나 드라이아이스로 도는 증기기관과 변속기, 자동차를 직접 설계하고, 조립하고, 작동해 본 뒤 3D 프린터용 파일로 저장합니다. 기본값을 정하면 나머지 부품의 치수가 함께 맞추어집니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
-    <meta property="og:title" content="3D프린터 활용 산출물 제작 | 과학뽕 LAB">
-    <meta property="og:description" content="직접 만들 작품을 설계하고 조립하고 작동해 본 뒤 3D 프린터용 파일로 저장합니다. 입김으로 도는 증기기관 자동차, 빛을 따라 도는 솔라트래커, 공을 가운데에 세우는 PID 균형제어기가 있으며, 기본값을 정하면 나머지 부품의 치수가 함께 맞추어집니다.">
+    <meta property="og:title" content="증기기관 자동차 설계 | 과학뽕 LAB">
+    <meta property="og:description" content="입김이나 드라이아이스로 도는 증기기관과 변속기, 자동차를 직접 설계하고, 조립하고, 작동해 본 뒤 3D 프린터용 파일로 저장합니다. 기본값을 정하면 나머지 부품의 치수가 함께 맞추어집니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/print3d/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
     <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
@@ -30,8 +30,6 @@
 </head>
 <body>
 <div class="lesson">
-<nav class="pjs" id="pjs" aria-label="만들 작품"><button type="button" data-v="steam"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#26344f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="8.5" y="2.8" width="6" height="8" rx="1.2" fill="#3f7fd6"/><path d="M11.5 11v3.2"/><path d="M4 18.2 11.5 14l8.5 4.2" /><circle cx="5.6" cy="18.6" r="3" fill="#f2b134"/><circle cx="18.4" cy="18.6" r="3" fill="#f2b134"/></g></svg>증기기관 자동차</button><button type="button" data-v="solar"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#26344f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle cx="17.8" cy="5.6" r="2.9" fill="#ffb400" stroke="none"/><path d="m4.6 11.4 6.6-6 4.2 5-6.6 6z" fill="#3f7fd6"/><path d="m7.9 8.4 4.2 5M9.9 13.4V17"/><path d="M4.6 20.8h11l-1.8-3.6H6.4z" fill="#e5562f"/></g></svg>솔라트래커</button>
-<button type="button" data-v="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 16.500 21.500 11.500"/><circle cx="9" cy="9.700" r="3.600" fill="#ff9a4d"/><path d="M12 14 8.500 21h7z"/></svg>PID 균형제어기</button></nav>
 <section class="pj" id="pj-steam">
   <div class="bar">
     <div class="seg" id="mode" role="group" aria-label="보기 방식"><button type="button" data-v="asm">조립한 모습</button><button type="button" data-v="boom">분해한 모습</button><button type="button" data-v="bed">출력판</button></div>
@@ -58,13 +56,13 @@
   <ol><li><b>틈 시험 조각부터 출력합니다.</b> 프린터와 필라멘트마다 알맞은 틈이 다릅니다.<button type="button" class="btn" id="pTest">틈 시험 조각 저장 (3MF)</button></li><li><b>출력판을 저장해 뱀부 스튜디오에서 엽니다.</b> 부품이 출력할 방향대로 놓여 있습니다.<div class="k-pl" id="pl"></div></li><li><b>한 부품씩 다루고 싶으면</b> STL 파일을 한꺼번에 받습니다.<button type="button" class="btn" id="pStl">모든 부품 저장 (STL, 압축 파일)</button></li></ol>
   <table><caption>H2S 권장 설정</caption><tr><th>레이어 높이</th><td>0.16 mm (실린더와 피스톤은 0.12 mm도 좋습니다)</td></tr><tr><th>벽</th><td>3겹. 실린더에서 공기가 새지 않게 합니다</td></tr><tr><th>속 채움</th><td>15~25 %, 플라이휠은 50 % 이상이면 더 고르게 돕니다</td></tr><tr><th>받침</th><td>쓰지 않습니다</td></tr><tr><th>재질</th><td>PLA 또는 PETG</td></tr></table></dialog>
 </section>
-<section class="pj" id="pj-solar" hidden></section>
-<section class="pj" id="pj-ball" hidden></section>
 </div>
 <script src="../../assets/vendor/katex/katex.min.js"></script>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="../../assets/vendor/manifold/manifold.min.js"></script>
 <script src="../../assets/lesson.js"></script>
+<script src="../../assets/maker/kit.js"></script>
+<script src="../../assets/maker/out.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
