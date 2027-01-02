@@ -15,11 +15,11 @@
 
     
     <meta name="gp-app" content="mlp-digits">
-    <meta name="description" content="신경망에게 손글씨 숫자를 실제로 가르치고, 내가 쓴 숫자를 알아맞히는 과정을 칸 나누기부터 판단까지 한 단계씩 따라갑니다.">
+    <meta name="description" content="손글씨 숫자 이미지를 픽셀 값으로 바꾸고 평탄화해 신경망에 입력합니다. 순전파와 역전파로 가중치가 갱신되는 과정을 살펴보고, 직접 학습시킨 신경망이 내가 쓴 숫자를 인식하는지 확인합니다.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="과학뽕 LAB">
     <meta property="og:title" content="AI 손글씨 숫자 인식 | 과학뽕 LAB">
-    <meta property="og:description" content="신경망에게 손글씨 숫자를 실제로 가르치고, 내가 쓴 숫자를 알아맞히는 과정을 칸 나누기부터 판단까지 한 단계씩 따라갑니다.">
+    <meta property="og:description" content="손글씨 숫자 이미지를 픽셀 값으로 바꾸고 평탄화해 신경망에 입력합니다. 순전파와 역전파로 가중치가 갱신되는 과정을 살펴보고, 직접 학습시킨 신경망이 내가 쓴 숫자를 인식하는지 확인합니다.">
     <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/mlp-digits/">
     <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
     <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
@@ -33,7 +33,7 @@
   <div class="top"><ol class="steps" id="steps"></ol></div>
   <div class="work">
     <aside class="rail" id="rail"></aside>
-    <main class="stage" id="stage"><canvas id="c" aria-label="신경망이 숫자를 알아보는 과정"></canvas><div class="pp"><canvas id="pad" aria-label="숫자를 쓰는 종이"></canvas></div></main>
+    <main class="stage" id="stage"><div class="ph" id="ph" aria-hidden="true"></div><canvas id="c" aria-label="신경망의 학습과 추론 과정"></canvas><div class="fx" id="fx" aria-live="off"></div><div class="pp"><canvas id="pad" aria-label="숫자를 쓰는 곳"></canvas></div></main>
   </div>
 </div>
 <script src="../../assets/lesson.js"></script>
