@@ -19,4 +19,4 @@ dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 40px);paddin
 @media (max-width:1320px){.work{grid-template-columns:276px minmax(0,1fr) 296px}.k-ex{width:150px}.bar{gap:7px 9px}.portB{width:178px}}
 @media (max-height:740px){.mid{grid-template-rows:minmax(0,1fr) 132px}.k-form{gap:8px}}
 @media (min-width:1700px) and (min-height:850px){.work{grid-template-columns:350px minmax(0,1fr) 384px}.mid{grid-template-rows:minmax(0,1fr) 180px}.ctl>*,.side>*,.bar,.run{zoom:1.14}}
-@media (max-width:900px){html,body{overflow:auto}.lesson{height:auto}.pj{display:block}.pj[hidden]{display:none}.work{grid-template-columns:minmax(0,1fr)}.mid{order:-1;grid-template-rows:62vh 340px}.k-form,.side section{overflow:visible}.ctl,.side{border:0}.bar .end{margin-left:0}}
+@media (max-width:900px){html,body{overflow:auto}.lesson{height:auto}.pj{display:block}.pj[hidden]{display:none}.work{grid-template-columns:minmax(0,1fr)}.mid{order:-1;grid-template-rows:62vh 220px}.mid .stage{min-height:0;height:auto}.k-form,.side section{overflow:visible}.ctl,.side{border:0}.bar .end{margin-left:0}}

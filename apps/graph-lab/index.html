@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+  탐구 Graph Lab — 과학뽕 LAB
+  Copyright (c) 2027 현석T
+  SPDX-License-Identifier: CC-BY-NC-4.0
+  https://github.com/tragowl/SciRush
+-->
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>탐구 Graph Lab | 과학뽕 LAB</title>
+    <link rel="stylesheet" href="../../assets/lesson.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    
+    <meta name="gp-app" content="graph-lab">
+    <meta name="description" content="탐구 활동에서 얻은 데이터를 표에 입력하거나 엑셀·CSV로 불러와 논문처럼 깔끔한 2차원·3차원 그래프로 만듭니다. 한글과 워드에 바로 붙여 넣고, 회귀분석과 통계 비교까지 할 수 있습니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="과학뽕 LAB">
+    <meta property="og:title" content="탐구 Graph Lab | 과학뽕 LAB">
+    <meta property="og:description" content="탐구 활동에서 얻은 데이터를 표에 입력하거나 엑셀·CSV로 불러와 논문처럼 깔끔한 2차원·3차원 그래프로 만듭니다. 한글과 워드에 바로 붙여 넣고, 회귀분석과 통계 비교까지 할 수 있습니다.">
+    <meta property="og:url" content="https://tragowl.github.io/SciRush/apps/graph-lab/">
+    <meta property="og:image" content="https://tragowl.github.io/SciRush/assets/brand/og-image.png">
+    <link rel="icon" href="../../assets/brand/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../catalog.js"></script>
+    <script src="../../assets/site.js"></script>
+    
+</head>
+<body data-mode="basic">
+<div class="glab">
+  <div class="bar">
+    <div class="seg md" id="mode" role="group" aria-label="모드"><button type="button" data-v="basic" title="그래프 그리기">베이직</button><button type="button" data-v="pro" title="그래프와 데이터 분석">프로</button></div>
+    <div class="grp"><button type="button" class="btn" data-do="new">새로 만들기</button><button type="button" class="btn" data-do="open">불러오기</button><button type="button" class="btn" data-do="ex">예시</button></div>
+    <div class="grp ic"><button type="button" class="btn" id="undo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 6L4.500 10.500 9 15M5 10.500h9a5 5 0 010 10h-3"/></svg></button><button type="button" class="btn" id="redo" title="다시 실행 (Ctrl+Y)" aria-label="다시 실행"><svg viewBox="0 0 24 24"><path d="M15 6l4.500 4.500L15 15M19 10.500h-9a5 5 0 000 10h3"/></svg></button></div>
+    <div class="grp end"><button type="button" class="btn main" id="copy" title="한글, 워드, 파워포인트에 붙여 넣을 그림으로 복사">그래프 복사</button><button type="button" class="btn" id="svg">SVG 저장</button><button type="button" class="btn" id="more" aria-haspopup="menu">다른 형식<svg class="dn" viewBox="0 0 8 6"><path d="M1 1l3 3 3-3"/></svg></button></div>
+  </div>
+  <div class="cols">
+    <section class="left" aria-label="데이터 표">
+      <div class="split" data-s="l" role="separator" aria-orientation="vertical" aria-label="표 너비 조절" tabindex="0" title="끌어서 너비 조절, 두 번 누르면 처음 크기"></div>
+      <div class="lh"><h2>데이터</h2><span id="count"></span></div>
+      <div class="book" id="book" hidden></div>
+      <div class="sheet" id="sheet"></div>
+    </section>
+    <section class="mid" aria-label="그래프">
+      <div class="tys"><div class="seg sm" id="dim" role="group" aria-label="차원"><button type="button" data-v="2">2차원</button><button type="button" data-v="3">3차원</button></div><div id="types" role="group" aria-label="그래프 종류"></div></div>
+      <div class="stage2" id="stage">
+        <div class="tools" id="tools" role="group" aria-label="그래프에 추가"><button type="button" data-v="sel" title="선택" class="on"></button><button type="button" data-v="text" title="텍스트"></button><button type="button" data-v="arrow" title="화살표"></button><button type="button" data-v="line" title="직선"></button><button type="button" data-v="rect" title="강조 영역"></button><button type="button" data-v="oval" title="타원"></button><button type="button" data-v="hline" title="가로 기준선"></button><button type="button" data-v="vline" title="세로 기준선"></button></div>
+        <div class="mat" id="mat"><div class="pw"><div id="paper" data-tool="sel"></div><div id="hov" hidden></div><div id="over"></div></div></div>
+        <div id="tip" hidden></div>
+        <div id="note" role="status" hidden></div>
+        <div class="zoom" id="zoom"><button type="button" data-z="-" aria-label="축소">−</button><button type="button" data-z="0" id="zoomT" title="화면에 맞추기">100%</button><button type="button" data-z="+" aria-label="확대">+</button></div>
+        <div class="empty" id="empty"><h2>데이터를 넣으면 그래프가 됩니다</h2><p>왼쪽 표에 값을 입력하거나, 엑셀에서 복사한 셀을 Ctrl+V로 붙여 넣으세요. 파일을 이 화면에 끌어 놓아도 됩니다.</p><div><button type="button" class="btn main" data-do="type">표에 입력하기</button><button type="button" class="btn" data-do="open">엑셀·CSV 불러오기</button><button type="button" class="btn" data-do="ex">예시로 시작하기</button></div></div>
+      </div>
+    </section>
+    <aside class="right" aria-label="설정과 분석">
+      <div class="split" data-s="r" role="separator" aria-orientation="vertical" aria-label="설정창 너비 조절" tabindex="0" title="끌어서 너비 조절, 두 번 누르면 처음 크기"></div>
+      <div class="seg" id="pside" role="group" aria-label="패널" hidden><button type="button" data-v="pro">데이터 분석</button><button type="button" data-v="set">그래프 설정</button></div>
+      <div class="ptabs" id="ptabs" role="tablist"><button type="button" role="tab" data-v="base">기본</button><button type="button" role="tab" data-v="axis">축·배경</button><button type="button" role="tab" data-v="ser">데이터 모양</button><button type="button" role="tab" data-v="fit">추세선</button></div>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </div>
+</div>
+<div id="pop" class="pop" hidden></div>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status"></div>
+<div class="dropv"><b>파일을 놓으면 불러옵니다</b></div>
+<input type="file" id="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.png,.svg,.graphlab,.json" hidden>
+<dialog id="gal"><div class="dh"><h2>예시</h2><button type="button" class="dx" aria-label="닫기">×</button></div><p class="hint">연습용으로 지어낸 데이터입니다. 열어서 값과 모양을 바꾸어 보세요.</p><div id="galB"></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
