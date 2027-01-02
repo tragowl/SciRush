@@ -64,3 +64,6 @@ details.why>div{padding:9px 0 2px;display:flex;flex-direction:column;gap:8px;fon
   .top{flex-wrap:wrap;gap:0 10px;padding:0 10px 8px} .steps{flex-basis:100%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+
+/* 부품 목록에서 구입 부품 목록으로 가는 단추 */
+h3:has(>.buy){display:flex;align-items:center;justify-content:space-between} .buy{font-size:13px;font-weight:700;color:var(--go);text-decoration:none;padding:2px 9px;border:1px solid #b9cdf3;border-radius:7px;background:#f4f8ff} .buy:hover{background:#e5edfd}

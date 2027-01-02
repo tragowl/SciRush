@@ -134,3 +134,6 @@ ol.steps li::before { content: counter(s); position: absolute; left: 14px; top: 
   .g-hero { flex-direction: column; padding: 22px; }
   .g-hero h1 { font-size: 25px; }
 }
+
+/* 분류 제목 옆의 바로 가기 */
+.sec-h .more{margin-left:auto;padding:6px 14px;border:1px solid var(--c);border-radius:9px;color:var(--c);background:#fff;font-size:14px;font-weight:700;text-decoration:none} .sec-h .more:hover{background:var(--c);color:#fff}
